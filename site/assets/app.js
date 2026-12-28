@@ -708,8 +708,18 @@
     const mobile = matchMedia("(max-width: 900px)");
     const setCollapsed = (c) => {
       $(".layout").classList.toggle("nav-collapsed", c);
-      $("#menuBtn").title = c ? "显示导航" : "隐藏导航";
-      $("#menuBtn").setAttribute("aria-expanded", String(!c));
+      const label = c ? "显示导航" : "隐藏导航";
+      for (const btn of [$("#menuBtn"), $("#navToggle")]) {
+        btn.title = label;
+        btn.setAttribute("aria-label", label);
+        btn.setAttribute("aria-expanded", String(!c));
+      }
+      $("#navToggle span").textContent = c ? "›" : "‹";
+    };
+    const toggleCollapsed = () => {
+      const c = !$(".layout").classList.contains("nav-collapsed");
+      setCollapsed(c);
+      localStorage.setItem(LS_NAV, c ? "1" : "0");
     };
     setCollapsed(localStorage.getItem(LS_NAV) === "1");
     $("#menuBtn").addEventListener("click", () => {
@@ -718,11 +728,10 @@
         $("#sidebar").classList.toggle("open", open);
         $("#scrim").hidden = !open;
       } else {
-        const c = !$(".layout").classList.contains("nav-collapsed");
-        setCollapsed(c);
-        localStorage.setItem(LS_NAV, c ? "1" : "0");
+        toggleCollapsed();
       }
     });
+    $("#navToggle").addEventListener("click", toggleCollapsed);
     $("#scrim").addEventListener("click", closeSidebar);
 
     window.addEventListener("hashchange", onRoute);
