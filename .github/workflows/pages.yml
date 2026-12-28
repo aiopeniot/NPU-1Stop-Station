@@ -20,6 +20,9 @@ jobs:
     steps:
       - uses: actions/checkout@v4
         with:
+          # Always build the latest master, so re-running an old run (or a manual
+          # "Run workflow") can never roll the site back to an older commit.
+          ref: master
           fetch-depth: 0   # full history so each doc gets its "last updated" date
       - uses: actions/setup-python@v5
         with:
