@@ -1,48 +1,29 @@
-# 🚀 Open NPU Hub (一站式开源 NPU 知识与实践库)
+# 🚀 Open NPU Hub
 
-> 一站式、面向实战的 NPU（神经处理单元）知识与工程实践资源库。涵盖微架构演进、硬件算力横向对比、官方文档索引、BKC/BKM 部署与性能调优指南。
+一站式 NPU 知识与工程实践库：硬件规格、软件栈、部署、模型使能与性能调优。首发 Intel NPU，其他平台陆续扩展。
 
-🌐 **在线站点**：<https://aiopeniot.github.io/NPU-1Stop-Station/> — 左上角切换平台（默认 Intel），支持全文搜索文档、术语、环境变量与型号参数。
+🌐 **在线站点**：<https://aiopeniot.github.io/NPU-1Stop-Station/>
 
----
+## Intel NPU 平台
 
-## ⚖️ [公开资料与合规声明 (Public Information Disclaimer)](docs/disclaimer.md)
----
-
-## 🎯 首发聚焦：Intel NPU 平台矩阵
-
-**Intel NPU**（Core Ultra 系列）从驱动到底层算子的完整工程链路：
-
-| 平台代号 | 典型代表 | NPU 代际 | 架构与微结构亮点 | 公开算力 (TOPS) | 核心驱动与软件栈 |
-|---|---|---|---|---|---|
-| Meteor Lake (MTL) | Core Ultra 100 系列 | NPU 3720 | 2x NCE, 专用 Scratchpad SRAM, 独立 DMA 引擎 | ~10 - 11.5 TOPS (INT8) | `linux-npu-driver`, OpenVINO |
-| Arrow Lake (ARL) | Core Ultra 200S / 200H 系列 | NPU 3720 变体 | 桌面级与性能移动端优化，沿用成熟 NPU 3 架构 | ~13 TOPS (INT8) | `linux-npu-driver`, OpenVINO |
-| Lunar Lake (LNL) | Core Ultra 200V 系列 | NPU 4000 | 扩展计算阵列 (6x NCE)，集成更大本地带宽与增强型向量单元 | 40 - 48 TOPS (INT8) | `linux-npu-driver`, OpenVINO |
-| Panther Lake (PTL) | Core Ultra 300 系列 | NPU 5000 | 全新 NPU 5 架构，算子吞吐进一步翻倍，强化端侧 Generative AI / Transformer 硬件加速 | ~50+ TOPS (INT8) | Linux NPU Driver /  OpenVINO |
----
-
-## 💡 核心知识模块速览
-
-| 模块 | 内容 | Intel |
+| 代号 | NPU | 算力 (INT8) |
 |---|---|---|
-| 📘 基础概念 | 术语表、执行模型与软件栈分层 | [docs/concepts/intel](docs/concepts/intel/) |
-| 📊 硬件规格 | 各代 NPU 算力、带宽、PCI ID 等公开参数 | [docs/specifications/intel](docs/specifications/intel/) |
-| 🧬 微架构 | NCE / DMA / SRAM 等微架构演进解析 | [docs/architectures/intel](docs/architectures/intel/) |
-| 🚀 部署与 BKC | 驱动安装、BKC 版本矩阵与故障排查 | [docs/deployment/intel](docs/deployment/intel/) |
-| 🧩 模型使能 | 模型支持清单与新模型上 NPU 的方法 | [docs/model-enablement/intel](docs/model-enablement/intel/) |
-| ⚡ 性能优化 | 量化、编译选项、缓存与调优 BKM | [docs/optimization/intel](docs/optimization/intel/) |
-| 🔬 性能分析 | Profiling 工具与分析方法 | [docs/profiling/intel](docs/profiling/intel/) |
-| 🎯 应用场景 | LLM / CV / 语音等典型端侧场景 | [docs/scenarios/intel](docs/scenarios/intel/) |
-| 📝 实战案例 | 端侧 AI 参考项目、实测案例与踩坑记录 | [docs/case-studies/intel](docs/case-studies/intel/) |
-| 📚 参考资料 | 白皮书、论文、官方文档索引 | [docs/reference/intel](docs/reference/intel/) |
-| 🤖 AI Skills | 可复用的 Agent Skill | [skills/intel](skills/intel/) |
+| Meteor Lake | NPU 3720 | ~10 - 11.5 TOPS |
+| Arrow Lake | NPU 3720 | ~13 TOPS |
+| Lunar Lake | NPU 4000 | 40 - 48 TOPS |
+| Panther Lake | NPU 5010 | ~50 TOPS |
+| Wildcat Lake | NPU 5020 | 待补充 |
+| Nova Lake | NPU 6010 | 待补充 |
 
-目录约定见 [站点导读与贡献指南](docs/index.md)。推送到 `master` 后，GitHub Actions 会自动构建并发布站点。
+PCI ID、驱动版本、软件栈等完整信息见在线站点。
 
----
+## 目录
 
-## 🤝 贡献与交流
+- `docs/<模块>/<平台>/`：基础概念、硬件规格、微架构、部署与 BKC、模型使能、性能优化、性能分析、应用场景、实战案例、参考资料
+- `skills/<平台>/`：AI Skills
 
-欢迎提交各 NPU 平台的部署经验与实测案例！
-- 发现新驱动或公开技术参数？请提交 [Spec Update Issue](../../issues)。
-- 拥有经过验证的优化手法或踩坑记录？请按 [BKM Template](.github/ISSUE_TEMPLATE/bkm_submission.md) 提交 PR。
+## 贡献
+
+- 只收录公开资料，详见 [合规声明](docs/disclaimer.md)。
+- 新增 Markdown 推送到 `master` 后站点自动更新，目录约定见 [贡献指南](docs/index.md)。
+- 参数更新或问题反馈请提交 [Issue](../../issues)。
