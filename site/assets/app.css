@@ -208,6 +208,14 @@ a.card:hover { border-color: var(--accent); text-decoration: none; transform: tr
 .card .c-en { font-size: 12px; color: var(--text-3); }
 .card .c-desc { font-size: 13px; color: var(--text-2); flex: 1; }
 .card .c-foot { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 4px; }
+.grid.compact { gap: 8px; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); }
+.card.compact { gap: 2px; padding: 10px 12px; }
+.card.compact .c-icon { font-size: 16px; }
+.card.compact .c-title { font-size: 14px; }
+.card.compact .c-desc { font-size: 12.5px; color: var(--text-3); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.card .c-count { margin-left: auto; font-size: 12px; color: var(--text-3); font-variant-numeric: tabular-nums; }
+.card .c-count.has { color: #1a7f37; }
+[data-theme="dark"] .card .c-count.has { color: #57c26b; }
 
 .table-wrap { overflow-x: auto; border: 1px solid var(--border); border-radius: var(--radius); background: var(--card); }
 .table-wrap table { width: 100%; border-collapse: collapse; font-size: 13.5px; }
@@ -232,10 +240,8 @@ a.card:hover { border-color: var(--accent); text-decoration: none; transform: tr
 .stack-item span { font-size: 12.5px; color: var(--text-2); font-family: var(--mono); }
 .stack-row.kernel .stack-item { border-left-color: var(--text-3); }
 
-.steps { display: grid; gap: 10px; grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); }
-.step { border: 1px solid var(--border); border-radius: var(--radius); background: var(--card); overflow: hidden; }
-.step-title { padding: 8px 12px; font-size: 13.5px; font-weight: 600; border-bottom: 1px solid var(--border); background: var(--bg-soft); }
-.step pre { margin: 0; border: 0; border-radius: 0; white-space: pre-wrap; word-break: break-all; }
+pre.quickstart { margin: 0; white-space: pre-wrap; word-break: break-all; font-size: 13px; line-height: 1.7; }
+pre.quickstart .qs-title { color: var(--text); font-weight: 700; }
 
 .two-col { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
 

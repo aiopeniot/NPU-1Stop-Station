@@ -44,7 +44,7 @@
   },
 
   "quickstart": [
-    { "title": "1. 确认 NPU 设备存在", "cmd": "lspci -nn | grep -iE '7d1d|ad1d|643e|b03e|fd3e'\nls -l /dev/accel/" },
+    { "title": "1. 确认 NPU 设备存在", "cmd": "lspci -nn | grep -iE '7d1d|ad1d|643e|b03e|fd3e|d71d'\nls -l /dev/accel/" },
     { "title": "2. 确认内核驱动已加载", "cmd": "lsmod | grep intel_vpu\nsudo dmesg | grep -i vpu" },
     { "title": "3. 当前用户加入 render 组（访问 /dev/accel）", "cmd": "sudo usermod -a -G render $USER\n# 重新登录后生效" },
     { "title": "4. 安装用户态驱动", "cmd": "# 从 Release 页面下载对应发行版的 .deb 包后安装\n# https://github.com/intel/linux-npu-driver/releases\nsudo dpkg -i *.deb" },

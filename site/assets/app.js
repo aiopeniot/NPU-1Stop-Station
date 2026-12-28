@@ -217,12 +217,11 @@
     const moduleCards = mods.map((m) => {
       const docs = docsOfModule(pid, m.id);
       const done = docs.filter((d) => !d.stub).length;
-      const status = !docs.length ? `<span class="badge">待建设</span>`
-        : `${done ? `<span class="badge ok">${done} 篇</span>` : ""}${docs.length - done ? `<span class="badge wip">${docs.length - done} 篇建设中</span>` : ""}`;
-      return `<a class="card" href="${href(pid, "m", m.id)}">
-        <div class="c-head"><span class="c-icon">${m.icon}</span><span class="c-title">${esc(m.title)}</span><span class="c-en">${esc(m.en)}</span></div>
-        <div class="c-desc">${esc(m.desc)}</div>
-        <div class="c-foot">${status}</div></a>`;
+      const count = docs.length ? `<span class="c-count ${done ? "has" : ""}" title="${done} 篇可阅读 / 共 ${docs.length} 篇">${done}/${docs.length}</span>`
+        : `<span class="c-count" title="待建设">—</span>`;
+      return `<a class="card compact" href="${href(pid, "m", m.id)}" title="${esc(m.desc)}">
+        <div class="c-head"><span class="c-icon">${m.icon}</span><span class="c-title">${esc(m.title)}</span>${count}</div>
+        <div class="c-desc">${esc(m.desc)}</div></a>`;
     }).join("");
 
     if (!data) {
@@ -238,7 +237,7 @@
           3. 在 <code>site/data/site.json</code> 中把该平台的 <code>status</code> 改为 <code>active</code>`,
           `<a class="btn primary" href="${newFileUrl(`docs/concepts/${pid}`)}" target="_blank" rel="noopener">✏️ 新建第一篇文档</a>
            <a class="btn" href="${href(pid, "d", "docs/index.md")}">📖 阅读贡献指南</a>`)}
-        <section class="section"><div class="section-head"><h2>知识模块</h2></div><div class="grid">${moduleCards}</div></section>`,
+        <section class="section"><div class="section-head"><h2>知识模块</h2></div><div class="grid compact">${moduleCards}</div></section>`,
         toc: false,
       };
     }
@@ -256,8 +255,9 @@
         ${l.items.map((it) => `<a class="stack-item" href="${esc(it.url)}" target="_blank" rel="noopener"><b>${esc(it.label)}</b><span>${esc(it.detail)}</span></a>`).join("")}
       </div></div>`).join("")}</div>${data.stack.note ? `<div class="note">ⓘ ${esc(data.stack.note)}</div>` : ""}` : "";
 
-    const quick = data.quickstart ? `<div class="steps">${data.quickstart.map((s) =>
-      `<div class="step"><div class="step-title">${esc(s.title)}</div><pre><code>${esc(s.cmd)}</code></pre></div>`).join("")}</div>` : "";
+    // All steps in one copyable block; step titles are shell comments rendered in bold.
+    const quick = data.quickstart ? `<pre class="quickstart"><code>${data.quickstart.map((s) =>
+      `<b class="qs-title"># ${esc(s.title)}</b>\n${esc(s.cmd)}`).join("\n\n")}</code></pre>` : "";
 
     const envs = data.envvars ? `<div class="table-wrap"><table><thead><tr><th>变量</th><th>取值</th><th>说明</th></tr></thead><tbody>
       ${data.envvars.map((e) => `<tr><td><code>${esc(e.name)}</code></td><td>${esc(e.value)}</td><td>${esc(e.desc)}</td></tr>`).join("")}</tbody></table></div>` : "";
@@ -280,7 +280,7 @@
         ${data.tags ? `<div class="tags">${data.tags.map((t) => `<span class="tag">${esc(t)}</span>`).join("")}</div>` : ""}
         <div class="jump">${jumps}</div>
       </section>
-      ${sec("modules", "知识模块", "按主题浏览文档", `<div class="grid">${moduleCards}</div>`)}
+      ${sec("modules", "知识模块", "按主题浏览文档", `<div class="grid compact">${moduleCards}</div>`)}
       ${specs ? sec("specs", "平台矩阵", "各代 NPU 公开参数", specs) : ""}
       ${stack ? sec("stack", "软件栈", "自上而下", stack) : ""}
       ${quick ? sec("quickstart", "快速上手", "Linux 环境自检", quick) : ""}
