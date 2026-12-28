@@ -2,6 +2,8 @@
 
 > 一站式、面向实战的 NPU（神经处理单元）知识与工程实践资源库。涵盖微架构演进、硬件算力横向对比、官方文档索引、BKC/BKM 部署与性能调优指南。
 
+🌐 **在线站点**：<https://aiopeniot.github.io/NPU-1Stop-Station/> — 左上角切换平台（默认 Intel），支持全文搜索文档、术语、环境变量与型号参数。
+
 ---
 
 ## ⚖️ [公开资料与合规声明 (Public Information Disclaimer)](docs/disclaimer.md)
@@ -21,6 +23,26 @@
 
 ## 💡 核心知识模块速览
 
+| 模块 | 内容 | Intel |
+|---|---|---|
+| 📘 基础概念 | NPU 核心术语、执行模型与软件栈分层 | [docs/concepts/intel](docs/concepts/intel/) |
+| 📊 硬件规格 | 各代 NPU 算力、带宽、PCI ID 等公开参数 | [docs/specifications/intel](docs/specifications/intel/) |
+| 🧬 微架构 | NCE / DMA / SRAM 等微架构演进解析 | [docs/architectures/intel](docs/architectures/intel/) |
+| 🚀 部署与 BKC | 驱动安装、BKC 版本矩阵与故障排查 | [docs/deployment/intel](docs/deployment/intel/) |
+| 🧩 模型使能 | 模型支持清单与新模型上 NPU 的方法 | [docs/model-enablement/intel](docs/model-enablement/intel/) |
+| ⚡ 性能优化 | 量化、编译选项、缓存与调优 BKM | [docs/optimization/intel](docs/optimization/intel/) |
+| 🔬 性能分析 | Profiling 工具与分析方法 | [docs/profiling/intel](docs/profiling/intel/) |
+| 🎯 应用场景 | LLM / CV / 语音等典型端侧场景 | [docs/scenarios/intel](docs/scenarios/intel/) |
+| 📝 实战案例 | 实测案例与踩坑记录 | [docs/case-studies/intel](docs/case-studies/intel/) |
+| 📚 参考资料 | 白皮书、论文、官方文档索引 | [docs/reference/intel](docs/reference/intel/) |
+| 🤖 AI Skills | 可复用的 Agent Skill | [skills/intel](skills/intel/) |
+| 🏗️ 参考项目 | 跨平台端侧 AI 参考项目 | [projects](projects/) |
+
+目录约定与本地预览方法见 [站点导读与贡献指南](docs/index.md)：
+
+```bash
+python3 scripts/build_site.py --serve   # http://localhost:8000
+```
 
 ---
 
