@@ -178,14 +178,15 @@
     const curDoc = r.view === "d" ? docByPath(r.arg) : null;
     const curModule = r.view === "m" ? r.arg : curDoc?.module;
 
+    // title= doubles as the tooltip when the sidebar is collapsed to an icon rail
     const item = (link, icon, text, extra = "", active = false, cls = "") =>
-      `<a class="nav-item ${active ? "active" : ""} ${cls}" href="${link}">${icon ? `<span class="ni-icon">${icon}</span>` : ""}<span class="ni-text">${esc(text)}</span>${extra}</a>`;
+      `<a class="nav-item ${active ? "active" : ""} ${cls}" href="${link}" title="${esc(text)}">${icon ? `<span class="ni-icon">${icon}</span>` : ""}<span class="ni-text">${esc(text)}</span>${extra}</a>`;
 
     const moduleBlock = (m) => {
       const docs = docsOfModule(pid, m.id);
       const done = docs.filter((d) => !d.stub).length;
       const count = docs.length ? `<span class="ni-count">${done}/${docs.length}</span>` : `<span class="ni-count">—</span>`;
-      let html = item(href(pid, "m", m.id), m.icon, m.title, count, curModule === m.id && !curDoc);
+      let html = item(href(pid, "m", m.id), m.icon, m.title, count, curModule === m.id && !curDoc, curModule === m.id ? "current" : "");
       if (curModule === m.id && docs.length) {
         html += `<div class="nav-sub">${docs.map((d) => item(href(pid, "d", d.path), "", d.title, "", curDoc?.path === d.path, d.stub ? "stub" : "")).join("")}</div>`;
       }
@@ -194,7 +195,7 @@
 
     const mods = modulesFor(pid);
     const about = S.docs.filter((d) => d.module === "about");
-    $("#sidebar").innerHTML = `
+    $("#navScroll").innerHTML = `
       <div class="nav-label">平台</div>
       ${item(href(pid), "🏠", "平台总览", "", r.view === "home" || r.view === "s")}
       <div class="nav-label">知识模块</div>
@@ -203,7 +204,7 @@
       ${mods.filter((m) => m.shared).map(moduleBlock).join("")}
       ${about.map((d) => item(href(pid, "d", d.path), "📄", d.title, "", curDoc?.path === d.path)).join("")}
     `;
-    $(".nav-item.active", $("#sidebar"))?.scrollIntoView({ block: "nearest" });
+    $(".nav-item.active", $("#navScroll"))?.scrollIntoView({ block: "nearest" });
   }
 
   /* ---------------- dashboard ---------------- */
@@ -704,17 +705,13 @@
       localStorage.setItem(LS_THEME, next);
     });
 
-    // Desktop: collapse/expand the sidebar (remembered). Mobile: open the sidebar as a drawer.
-    const mobile = matchMedia("(max-width: 900px)");
+    // Desktop: button at the sidebar bottom collapses it to an icon rail (remembered).
+    // Mobile: the top-bar button opens the sidebar as a drawer.
     const setCollapsed = (c) => {
       $(".layout").classList.toggle("nav-collapsed", c);
-      const label = c ? "显示导航" : "隐藏导航";
-      for (const btn of [$("#menuBtn"), $("#navToggle")]) {
-        btn.title = label;
-        btn.setAttribute("aria-label", label);
-        btn.setAttribute("aria-expanded", String(!c));
-      }
-      $("#navToggle span").textContent = c ? "›" : "‹";
+      const btn = $("#navToggle");
+      btn.title = c ? "展开侧栏" : "收起侧栏";
+      btn.setAttribute("aria-expanded", String(!c));
     };
     const toggleCollapsed = () => {
       const c = !$(".layout").classList.contains("nav-collapsed");
@@ -723,13 +720,9 @@
     };
     setCollapsed(localStorage.getItem(LS_NAV) === "1");
     $("#menuBtn").addEventListener("click", () => {
-      if (mobile.matches) {
-        const open = !$("#sidebar").classList.contains("open");
-        $("#sidebar").classList.toggle("open", open);
-        $("#scrim").hidden = !open;
-      } else {
-        toggleCollapsed();
-      }
+      const open = !$("#sidebar").classList.contains("open");
+      $("#sidebar").classList.toggle("open", open);
+      $("#scrim").hidden = !open;
     });
     $("#navToggle").addEventListener("click", toggleCollapsed);
     $("#scrim").addEventListener("click", closeSidebar);
