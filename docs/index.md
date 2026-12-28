@@ -4,7 +4,7 @@ NPU 1Stop Station 把分散在各厂商的 NPU 公开资料按**平台 × 知识
 
 ## 目录约定
 
-站点导航由目录结构**自动生成**，新增 Markdown 文件后无需修改任何配置：
+站点导航由目录结构**自动生成**，新增 Markdown 文件并推送到 `master` 后，GitHub Actions 会自动重新构建并发布站点，无需修改任何配置：
 
 | 路径 | 含义 |
 |---|---|
@@ -12,7 +12,7 @@ NPU 1Stop Station 把分散在各厂商的 NPU 公开资料按**平台 × 知识
 | `docs/<模块>/*.md` | 所有平台共享的文档 |
 | `docs/*.md` | 关于本站的通用页面（本页、合规声明） |
 | `skills/<平台>/<skill>/README.md` | 该平台的 AI Skill |
-| `projects/<项目>/README.md` | 跨平台的参考项目 |
+| `docs/case-studies/<平台>/<项目>/README.md` | 该平台的参考项目 / 实战案例（不同平台的案例各自独立） |
 
 - 模块：`concepts` `specifications` `architectures` `deployment` `model-enablement` `optimization` `profiling` `scenarios` `case-studies` `reference`，名称和图标在 `site/data/site.json` 中定义。出现未登记的模块目录时，也会自动显示在导航中。
 - 平台：`intel` `amd` `qualcomm` `mediatek` `rockchip`，同样在 `site/data/site.json` 中定义。
@@ -21,16 +21,11 @@ NPU 1Stop Station 把分散在各厂商的 NPU 公开资料按**平台 × 知识
 
 ## 平台总览数据
 
-平台总览页中的平台矩阵、软件栈、快速上手、环境变量、术语表和官方资源，来自 `site/data/platforms/<平台>.json`，并且全部可以被全站搜索命中。新增平台时，复制 `intel.json` 修改即可。
+平台总览页中的平台矩阵、软件栈、快速上手、环境变量和官方资源，来自 `site/data/platforms/<平台>.json`，并且全部可以被全站搜索命中。新增平台时，复制 `intel.json` 修改即可。
 
-## 本地预览
+## 发布
 
-```bash
-python3 scripts/build_site.py --serve
-# 浏览器打开 http://localhost:8000
-```
-
-构建脚本只依赖 Python 3 标准库，生成的 `_site/` 目录不需要提交。推送到 `master` 分支后，GitHub Actions 会自动构建并发布到 GitHub Pages。
+推送到 `master` 分支后，GitHub Actions（`.github/workflows/pages.yml`）会自动构建并发布到 GitHub Pages，可在仓库的 Actions 页面查看构建结果。构建脚本位于 `.github/scripts/build_site.py`，仅在 CI 中运行。
 
 ## 内容要求
 

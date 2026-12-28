@@ -2,17 +2,18 @@
   "id": "intel",
   "name": "Intel NPU",
   "tagline": "Intel® Core™ Ultra 平台集成 NPU：从驱动、编译器到 OpenVINO 的完整工程链路",
-  "tags": ["Meteor Lake → Panther Lake", "Linux / Windows", "OpenVINO", "Level Zero"],
+  "tags": ["Meteor Lake → Nova Lake", "Linux / Windows", "OpenVINO", "Level Zero"],
 
   "generations": {
-    "note": "参数来自 Intel 公开资料与开源驱动代码（PCI ID 见 linux-npu-driver umd/vpu_driver/source/device/）。TOPS 为公开宣传的 INT8 峰值。",
+    "note": "NPU 型号、PCI ID 与操作系统支持来自 OpenVINO NPU Plugin README（Supported Platforms）；驱动版本来自 linux-npu-driver Changelog；TOPS 为 Intel 公开宣传的 INT8 峰值。",
     "columns": ["代号", "产品系列", "NPU", "架构亮点", "算力 (INT8)", "PCI ID", "Linux 驱动支持"],
     "rows": [
-      ["Meteor Lake (MTL)",  "Core Ultra 100 系列",         "NPU 3720",          "2x NCE，专用 Scratchpad SRAM，独立 DMA 引擎",              "~10 - 11.5 TOPS", "0x7d1d", "首发支持"],
-      ["Arrow Lake (ARL)",   "Core Ultra 200S / 200H 系列", "NPU 3720 变体",     "桌面级与性能移动端，沿用成熟 NPU 3 架构",                  "~13 TOPS",        "0xad1d", "v1.5.0+"],
-      ["Lunar Lake (LNL)",   "Core Ultra 200V 系列",        "NPU 4000",          "扩展计算阵列 (6x NCE)，更大本地带宽与增强型向量单元",      "40 - 48 TOPS",    "0x643e", "v1.5.0+"],
-      ["Panther Lake (PTL)", "Core Ultra 300 系列",         "NPU 5 (50xx 家族)", "全新 NPU 5 架构，强化端侧 GenAI / Transformer 硬件加速",   "~50 TOPS",        "0xb03e", "v1.28.0+"],
-      ["Wildcat Lake (WCL)", "—",                           "NPU 5 (50xx 家族)", "待补充",                                                   "待补充",          "0xfd3e", "v1.32.0+"]
+      ["Meteor Lake (MTL)",  "Core Ultra 100 系列",         "NPU 3720", "2x NCE，专用 Scratchpad SRAM，独立 DMA 引擎",            "~10 - 11.5 TOPS", "0x7d1d", "首发支持"],
+      ["Arrow Lake (ARL)",   "Core Ultra 200S / 200H 系列", "NPU 3720", "桌面级与性能移动端，沿用成熟 NPU 3 架构",                "~13 TOPS",        "0xad1d", "v1.5.0+"],
+      ["Lunar Lake (LNL)",   "Core Ultra 200V 系列",        "NPU 4000", "扩展计算阵列 (6x NCE)，更大本地带宽与增强型向量单元",    "40 - 48 TOPS",    "0x643e", "v1.5.0+"],
+      ["Panther Lake (PTL)", "Core Ultra 300 系列",         "NPU 5010", "全新 NPU 5 架构，强化端侧 GenAI / Transformer 硬件加速", "~50 TOPS",        "0xb03e", "v1.28.0+"],
+      ["Wildcat Lake (WCL)", "待补充",                      "NPU 5020", "NPU 5 架构",                                            "待补充",          "0xfd3e", "v1.32.0+"],
+      ["Nova Lake (NVL)",    "待补充",                      "NPU 6010", "新一代 NPU 6 架构",                                     "待补充",          "0xd71d", "待补充"]
     ]
   },
 
@@ -55,21 +56,6 @@
     { "name": "ZE_INTEL_NPU_LOGMASK",  "value": "位掩码",                 "desc": "LOGLEVEL=INFO 时按日志组过滤，组定义见 umd/vpu_driver/source/utilities/log.hpp" },
     { "name": "ZE_INTEL_NPU_CACHE_DIR",  "value": "<path> 或 \"\"",         "desc": "驱动编译缓存目录，默认 ~/.cache/ze_intel_npu_cache/；设为空字符串禁用缓存" },
     { "name": "ZE_INTEL_NPU_CACHE_SIZE", "value": "<unsigned>",            "desc": "缓存目录容量上限，超出按 LRU 清理（默认约 1GB）" }
-  ],
-
-  "glossary": [
-    { "term": "NPU",          "desc": "Neural Processing Unit。Linux 内核驱动沿用旧名 VPU (Versatile Processing Unit)，模块名 intel_vpu，目录 drivers/accel/ivpu。" },
-    { "term": "UMD",          "desc": "User Mode Driver，用户态驱动，实现 Level Zero API（libze_intel_npu.so）。" },
-    { "term": "KMD",          "desc": "Kernel Mode Driver，内核态驱动 intel_vpu.ko。" },
-    { "term": "Level Zero",   "desc": "oneAPI 底层设备 API（ze*），OpenVINO NPU Plugin 通过它与 UMD 交互，并通过 graph 扩展提交编译好的模型。" },
-    { "term": "NPU Plugin",   "desc": "OpenVINO 中负责 NPU 设备的插件，源码位于 openvino/src/plugins/intel_npu。" },
-    { "term": "NPUW",         "desc": "NPU Plugin 内的模型拆分与调度层（plugin/npuw），LLM 在 NPU 上运行的关键组件。" },
-    { "term": "Driver Compiler", "desc": "随驱动发布的 NPU 编译器（intel-driver-compiler-npu），将 OpenVINO IR 编译为 NPU 可执行 blob。开源于 openvinotoolkit/npu_compiler。" },
-    { "term": "blob",         "desc": "编译器输出的、NPU 可直接执行的二进制网络。" },
-    { "term": "BKC",          "desc": "Best Known Configuration，经验证的驱动 / 固件 / 编译器 / OpenVINO 版本组合。" },
-    { "term": "BKM",          "desc": "Best Known Method，经验证的最佳实践方法。" },
-    { "term": "TOPS",         "desc": "Tera Operations Per Second，峰值算力指标，通常以 INT8 计。" },
-    { "term": "Driver Cache", "desc": "驱动自 v1.5.0 起将编译结果缓存到文件系统，避免重复编译，见 ZE_INTEL_NPU_CACHE_DIR。" }
   ],
 
   "resources": [

@@ -14,19 +14,13 @@ Directory conventions (see docs/index.md):
     docs/<module>/*.md             -> doc shared by every platform
     docs/*.md                      -> "about" pages (shared)
     skills/<vendor>/**.md          -> module "skills" of that platform
-    projects/<name>/**.md          -> module "projects" (shared)
 
-Usage:
-    python3 scripts/build_site.py            # build into _site/
-    python3 scripts/build_site.py --serve    # build, then serve on http://localhost:8000
+Run by .github/workflows/pages.yml on every push; no local setup is needed.
 """
 
 from __future__ import annotations
 
-import argparse
 import datetime as dt
-import functools
-import http.server
 import json
 import re
 import shutil
@@ -34,10 +28,10 @@ import subprocess
 import sys
 from pathlib import Path
 
-ROOT = Path(__file__).resolve().parent.parent
+ROOT = Path(__file__).resolve().parents[2]  # repo root (this file lives in .github/scripts/)
 SITE_SRC = ROOT / "site"
 OUT = ROOT / "_site"
-CONTENT_DIRS = ("docs", "skills", "projects")
+CONTENT_DIRS = ("docs", "skills")
 MAX_INDEX_CHARS = 30000
 STUB_MIN_CHARS = 60  # docs with less real text than this are flagged "建设中"
 
@@ -112,8 +106,6 @@ def classify(rel: Path, platform_ids: set[str]) -> tuple[str | None, str] | None
         if len(parts) >= 3 and parts[1] in platform_ids:
             return parts[1], "skills"
         return None, "skills"
-    if top == "projects":
-        return None, "projects"
     return None
 
 
@@ -178,24 +170,8 @@ def build() -> None:
     print(f"Built {OUT.relative_to(ROOT)}/ : {len(docs)} docs ({len(docs) - stubs} written, {stubs} stubs)")
 
 
-def serve(port: int) -> None:
-    handler = functools.partial(http.server.SimpleHTTPRequestHandler, directory=str(OUT))
-    with http.server.ThreadingHTTPServer(("127.0.0.1", port), handler) as httpd:
-        print(f"Serving on http://localhost:{port}  (Ctrl+C to stop)")
-        try:
-            httpd.serve_forever()
-        except KeyboardInterrupt:
-            pass
-
-
 def main() -> int:
-    ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    ap.add_argument("--serve", action="store_true", help="serve _site/ after building")
-    ap.add_argument("--port", type=int, default=8000)
-    args = ap.parse_args()
     build()
-    if args.serve:
-        serve(args.port)
     return 0
 
 

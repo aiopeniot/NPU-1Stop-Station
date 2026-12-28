@@ -25,7 +25,7 @@
 
 | 模块 | 内容 | Intel |
 |---|---|---|
-| 📘 基础概念 | NPU 核心术语、执行模型与软件栈分层 | [docs/concepts/intel](docs/concepts/intel/) |
+| 📘 基础概念 | 术语表、执行模型与软件栈分层 | [docs/concepts/intel](docs/concepts/intel/) |
 | 📊 硬件规格 | 各代 NPU 算力、带宽、PCI ID 等公开参数 | [docs/specifications/intel](docs/specifications/intel/) |
 | 🧬 微架构 | NCE / DMA / SRAM 等微架构演进解析 | [docs/architectures/intel](docs/architectures/intel/) |
 | 🚀 部署与 BKC | 驱动安装、BKC 版本矩阵与故障排查 | [docs/deployment/intel](docs/deployment/intel/) |
@@ -33,16 +33,11 @@
 | ⚡ 性能优化 | 量化、编译选项、缓存与调优 BKM | [docs/optimization/intel](docs/optimization/intel/) |
 | 🔬 性能分析 | Profiling 工具与分析方法 | [docs/profiling/intel](docs/profiling/intel/) |
 | 🎯 应用场景 | LLM / CV / 语音等典型端侧场景 | [docs/scenarios/intel](docs/scenarios/intel/) |
-| 📝 实战案例 | 实测案例与踩坑记录 | [docs/case-studies/intel](docs/case-studies/intel/) |
+| 📝 实战案例 | 端侧 AI 参考项目、实测案例与踩坑记录 | [docs/case-studies/intel](docs/case-studies/intel/) |
 | 📚 参考资料 | 白皮书、论文、官方文档索引 | [docs/reference/intel](docs/reference/intel/) |
 | 🤖 AI Skills | 可复用的 Agent Skill | [skills/intel](skills/intel/) |
-| 🏗️ 参考项目 | 跨平台端侧 AI 参考项目 | [projects](projects/) |
 
-目录约定与本地预览方法见 [站点导读与贡献指南](docs/index.md)：
-
-```bash
-python3 scripts/build_site.py --serve   # http://localhost:8000
-```
+目录约定见 [站点导读与贡献指南](docs/index.md)。推送到 `master` 后，GitHub Actions 会自动构建并发布站点。
 
 ---
 
