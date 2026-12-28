@@ -213,18 +213,6 @@
     const pid = S.platform;
     const p = platformById(pid);
     const data = await loadPlatformData(pid);
-    const mods = modulesFor(pid);
-
-    const moduleCards = mods.map((m) => {
-      const docs = docsOfModule(pid, m.id);
-      const done = docs.filter((d) => !d.stub).length;
-      const count = docs.length ? `<span class="c-count ${done ? "has" : ""}" title="${done} 篇可阅读 / 共 ${docs.length} 篇">${done}/${docs.length}</span>`
-        : `<span class="c-count" title="待建设">—</span>`;
-      return `<a class="card compact" href="${href(pid, "m", m.id)}" title="${esc(m.desc)}">
-        <div class="c-head"><span class="c-icon">${m.icon}</span><span class="c-title">${esc(m.title)}</span>${count}</div>
-        <div class="c-desc">${esc(m.desc)}</div></a>`;
-    }).join("");
-
     if (!data) {
       return {
         html: `
@@ -237,8 +225,7 @@
           2. 按模块新增文档：<code>docs/&lt;模块&gt;/${esc(pid)}/*.md</code>，例如 <code>docs/deployment/${esc(pid)}/README.md</code><br>
           3. 在 <code>site/data/site.json</code> 中把该平台的 <code>status</code> 改为 <code>active</code>`,
           `<a class="btn primary" href="${newFileUrl(`docs/concepts/${pid}`)}" target="_blank" rel="noopener">✏️ 新建第一篇文档</a>
-           <a class="btn" href="${href(pid, "d", "docs/index.md")}">📖 阅读贡献指南</a>`)}
-        <section class="section"><div class="section-head"><h2>知识模块</h2></div><div class="grid compact">${moduleCards}</div></section>`,
+           <a class="btn" href="${href(pid, "d", "docs/index.md")}">📖 阅读贡献指南</a>`)}`,
         toc: false,
       };
     }
@@ -281,7 +268,6 @@
         ${data.tags ? `<div class="tags">${data.tags.map((t) => `<span class="tag">${esc(t)}</span>`).join("")}</div>` : ""}
         <div class="jump">${jumps}</div>
       </section>
-      ${sec("modules", "知识模块", "按主题浏览文档", `<div class="grid compact">${moduleCards}</div>`)}
       ${specs ? sec("specs", "平台矩阵", "各代 NPU 公开参数", specs) : ""}
       ${stack ? sec("stack", "软件栈", "自上而下", stack) : ""}
       ${quick ? sec("quickstart", "快速上手", "Linux 环境自检", quick) : ""}

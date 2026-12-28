@@ -61,10 +61,9 @@
   "resources": [
     { "group": "驱动",     "label": "linux-npu-driver（源码 & Release）", "url": "https://github.com/intel/linux-npu-driver" },
     { "group": "驱动",     "label": "Windows NPU 驱动下载",               "url": "https://www.intel.com/content/www/us/en/download/794734/intel-npu-driver-windows.html" },
-    { "group": "驱动",     "label": "确认系统是否带 NPU（Intel 支持文章）", "url": "https://www.intel.com/content/www/us/en/support/articles/000097597/processors.html" },
-    { "group": "编译器",   "label": "openvinotoolkit/npu_compiler",         "url": "https://github.com/openvinotoolkit/npu_compiler" },
     { "group": "推理框架", "label": "OpenVINO",                              "url": "https://github.com/openvinotoolkit/openvino" },
     { "group": "推理框架", "label": "OpenVINO NPU Plugin 源码",              "url": "https://github.com/openvinotoolkit/openvino/tree/master/src/plugins/intel_npu" },
+    { "group": "推理框架", "label": "NPU Compiler 源码", "url": "https://github.com/openvinotoolkit/npu_compiler" },
     { "group": "推理框架", "label": "OpenVINO GenAI 文档",                   "url": "https://openvinotoolkit.github.io/openvino.genai/" },
     { "group": "推理框架", "label": "OpenVINO 官方文档",                     "url": "https://docs.openvino.ai/" },
     { "group": "生态",     "label": "oneAPI Level Zero",                     "url": "https://github.com/oneapi-src/level-zero" },
