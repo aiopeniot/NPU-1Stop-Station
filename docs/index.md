@@ -14,7 +14,7 @@ NPU 1Stop Station 把分散在各厂商的 NPU 公开资料按**平台 × 知识
 | `skills/<平台>/<skill>/README.md` | 该平台的 AI Skill |
 | `docs/case-studies/<平台>/<项目>/README.md` | 该平台的参考项目 / 实战案例（不同平台的案例各自独立） |
 
-- 模块：`concepts` `specifications` `architectures` `deployment` `model-enablement` `optimization` `scenarios` `case-studies` `reference` `faq`，名称和图标在 `site/data/site.json` 中定义。出现未登记的模块目录时，也会自动显示在导航中。
+- 模块：`concepts` `specifications` `architectures` `deployment` `model-enablement` `optimization` `scenarios` `case-studies` `faq` `reference`，名称和图标在 `site/data/site.json` 中定义。出现未登记的模块目录时，也会自动显示在导航中。
 - 平台：`intel` `amd` `qualcomm` `mediatek` `rockchip`，同样在 `site/data/site.json` 中定义。
 - 文档标题取第一个 `# 一级标题`；没有一级标题时根据文件名生成。
 - 正文少于约 60 个字符（或只有 `TODO`）的页面会被标记为「建设中」。

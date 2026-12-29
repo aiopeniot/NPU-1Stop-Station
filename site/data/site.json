@@ -23,7 +23,7 @@
     { "id": "scenarios",        "title": "应用场景",   "en": "Scenarios",        "icon": "🎯", "desc": "LLM / CV / 语音等典型端侧场景" },
     { "id": "case-studies",     "title": "实战案例",   "en": "Case Studies",     "icon": "📝", "desc": "端侧 AI 参考项目、实测案例与踩坑记录" },
     { "id": "skills",           "title": "AI Skills",  "en": "Skills",           "icon": "🤖", "desc": "可复用的 Agent Skill：环境检查、模型使能、性能分析" },
-    { "id": "reference",        "title": "参考资料",   "en": "Reference",        "icon": "📚", "desc": "白皮书、论文、官方文档与外部资料索引" },
-    { "id": "faq",              "title": "常见问题",   "en": "FAQ",              "icon": "❓", "desc": "安装、驱动、模型运行中的常见问题与解答" }
+    { "id": "faq",              "title": "常见问题",   "en": "FAQ",              "icon": "❓", "desc": "安装、驱动、模型运行中的常见问题与解答" },
+    { "id": "reference",        "title": "参考资料",   "en": "Reference",        "icon": "📚", "desc": "白皮书、论文、官方文档与外部资料索引" }
   ]
 }
