@@ -1,66 +1,141 @@
 {
   "id": "intel",
   "name": "Intel NPU",
-  "tagline": "Intel® Core™ Ultra 平台集成 NPU：从驱动、编译器到 OpenVINO 的完整工程链路",
+  "tagline": {
+    "zh": "Intel® Core™ Ultra 平台集成 NPU：从驱动、编译器到 OpenVINO 的完整工程链路",
+    "en": "The NPU integrated in Intel® Core™ Ultra processors: the full engineering chain from driver and compiler to OpenVINO"
+  },
   "tags": ["Meteor Lake → Nova Lake", "Linux / Windows", "OpenVINO", "Level Zero"],
 
   "generations": {
-    "note": "NPU 型号、PCI ID 与操作系统支持来自 OpenVINO NPU Plugin README（Supported Platforms）；驱动版本来自 linux-npu-driver Changelog；TOPS 为 Intel 公开宣传的 INT8 峰值。",
-    "columns": ["代号", "产品系列", "NPU", "架构亮点", "算力 (INT8)", "PCI ID", "Linux 驱动支持"],
+    "note": {
+      "zh": "NPU 型号、PCI ID 与操作系统支持来自 OpenVINO NPU Plugin README（Supported Platforms）；驱动版本来自 linux-npu-driver Changelog；TOPS 为 Intel 公开宣传的 INT8 峰值。",
+      "en": "NPU models, PCI IDs and OS support are from the OpenVINO NPU Plugin README (Supported Platforms); driver versions are from the linux-npu-driver changelog; TOPS are Intel's published INT8 peak figures."
+    },
+    "columns": [
+      { "zh": "代号", "en": "Codename" },
+      { "zh": "产品系列", "en": "Product" },
+      "NPU",
+      { "zh": "架构亮点", "en": "Highlights" },
+      { "zh": "算力 (INT8)", "en": "Peak (INT8)" },
+      "PCI ID",
+      { "zh": "Linux 驱动支持", "en": "Linux driver" }
+    ],
     "rows": [
-      ["Meteor Lake (MTL)",  "Core Ultra 100 系列",         "NPU 3720", "2x NCE，专用 Scratchpad SRAM，独立 DMA 引擎",            "~10 - 11.5 TOPS", "0x7d1d", "首发支持"],
-      ["Arrow Lake (ARL)",   "Core Ultra 200S / 200H 系列", "NPU 3720", "桌面级与性能移动端，沿用成熟 NPU 3 架构",                "~13 TOPS",        "0xad1d", "v1.5.0+"],
-      ["Lunar Lake (LNL)",   "Core Ultra 200V 系列",        "NPU 4000", "扩展计算阵列 (6x NCE)，更大本地带宽与增强型向量单元",    "40 - 48 TOPS",    "0x643e", "v1.5.0+"],
-      ["Panther Lake (PTL)", "Core Ultra 300 系列",         "NPU 5010", "全新 NPU 5 架构，强化端侧 GenAI / Transformer 硬件加速", "~50 TOPS",        "0xb03e", "v1.28.0+"],
-      ["Wildcat Lake (WCL)", "待补充",                      "NPU 5020", "NPU 5 架构",                                            "待补充",          "0xfd3e", "v1.32.0+"],
-      ["Nova Lake (NVL)",    "待补充",                      "NPU 6010", "新一代 NPU 6 架构",                                     "待补充",          "0xd71d", "待补充"]
+      ["Meteor Lake (MTL)",
+       { "zh": "Core Ultra 100 系列", "en": "Core Ultra Series 1 (100)" },
+       "NPU 3720",
+       { "zh": "2x NCE，专用 Scratchpad SRAM，独立 DMA 引擎", "en": "2x NCE, dedicated scratchpad SRAM, independent DMA engines" },
+       "~10 - 11.5 TOPS", "0x7d1d",
+       { "zh": "首发支持", "en": "Since first release" }],
+      ["Arrow Lake (ARL)",
+       { "zh": "Core Ultra 200S / 200H 系列", "en": "Core Ultra 200S / 200H" },
+       "NPU 3720",
+       { "zh": "桌面级与性能移动端，沿用成熟 NPU 3 架构", "en": "Desktop and performance mobile, mature NPU 3 architecture" },
+       "~13 TOPS", "0xad1d", "v1.5.0+"],
+      ["Lunar Lake (LNL)",
+       { "zh": "Core Ultra 200V 系列", "en": "Core Ultra 200V" },
+       "NPU 4000",
+       { "zh": "扩展计算阵列 (6x NCE)，更大本地带宽与增强型向量单元", "en": "Larger compute array (6x NCE), more local bandwidth, enhanced vector units" },
+       "40 - 48 TOPS", "0x643e", "v1.5.0+"],
+      ["Panther Lake (PTL)",
+       { "zh": "Core Ultra 300 系列", "en": "Core Ultra Series 3 (300)" },
+       "NPU 5010",
+       { "zh": "全新 NPU 5 架构，强化端侧 GenAI / Transformer 硬件加速", "en": "New NPU 5 architecture with stronger GenAI / Transformer acceleration" },
+       "~50 TOPS", "0xb03e", "v1.28.0+"],
+      ["Wildcat Lake (WCL)",
+       { "zh": "待补充", "en": "TBD" },
+       "NPU 5020",
+       { "zh": "NPU 5 架构", "en": "NPU 5 architecture" },
+       { "zh": "待补充", "en": "TBD" }, "0xfd3e", "v1.32.0+"],
+      ["Nova Lake (NVL)",
+       { "zh": "待补充", "en": "TBD" },
+       "NPU 6010",
+       { "zh": "新一代 NPU 6 架构", "en": "Next-generation NPU 6 architecture" },
+       { "zh": "待补充", "en": "TBD" }, "0xd71d",
+       { "zh": "待补充", "en": "TBD" }]
     ]
   },
 
   "stack": {
-    "note": "参考 linux-npu-driver docs/overview.md。点击层级跳转到对应开源仓库。",
+    "note": {
+      "zh": "参考 linux-npu-driver docs/overview.md。点击层级跳转到对应开源仓库。",
+      "en": "Based on linux-npu-driver docs/overview.md. Click a layer to open its open-source repository."
+    },
     "layers": [
-      { "name": "应用 / 框架",   "items": [
-        { "label": "OpenVINO GenAI",  "detail": "LLM / VLM / Whisper / SD 等 GenAI 管线", "url": "https://github.com/openvinotoolkit/openvino.genai" },
-        { "label": "ONNX Runtime + OpenVINO EP", "detail": "ONNX 模型经 OpenVINO EP 调度到 NPU", "url": "https://onnxruntime.ai/docs/execution-providers/OpenVINO-ExecutionProvider.html" }
+      { "name": { "zh": "应用 / 框架", "en": "Apps / Frameworks" }, "items": [
+        { "label": "OpenVINO GenAI",
+          "detail": { "zh": "LLM / VLM / Whisper / SD 等 GenAI 管线", "en": "GenAI pipelines: LLM / VLM / Whisper / SD" },
+          "url": "https://github.com/openvinotoolkit/openvino.genai" },
+        { "label": "ONNX Runtime + OpenVINO EP",
+          "detail": { "zh": "ONNX 模型经 OpenVINO EP 调度到 NPU", "en": "Runs ONNX models on the NPU via the OpenVINO EP" },
+          "url": "https://onnxruntime.ai/docs/execution-providers/OpenVINO-ExecutionProvider.html" }
       ]},
-      { "name": "推理引擎",      "items": [
-        { "label": "OpenVINO + NPU Plugin", "detail": "openvino_toolkit · src/plugins/intel_npu（含 NPUW）", "url": "https://github.com/openvinotoolkit/openvino/tree/master/src/plugins/intel_npu" }
+      { "name": { "zh": "推理引擎", "en": "Inference engine" }, "items": [
+        { "label": "OpenVINO + NPU Plugin",
+          "detail": { "zh": "openvino_toolkit · src/plugins/intel_npu（含 NPUW）", "en": "openvino_toolkit · src/plugins/intel_npu (incl. NPUW)" },
+          "url": "https://github.com/openvinotoolkit/openvino/tree/master/src/plugins/intel_npu" }
       ]},
-      { "name": "设备 API",      "items": [
+      { "name": { "zh": "设备 API", "en": "Device API" }, "items": [
         { "label": "oneAPI Level Zero", "detail": "libze_loader.so", "url": "https://github.com/oneapi-src/level-zero" }
       ]},
-      { "name": "用户态驱动",    "items": [
+      { "name": { "zh": "用户态驱动", "en": "User-mode driver" }, "items": [
         { "label": "UMD", "detail": "intel-level-zero-npu · libze_intel_npu.so", "url": "https://github.com/intel/linux-npu-driver" },
         { "label": "NPU Compiler", "detail": "intel-driver-compiler-npu · libnpu_driver_compiler.so", "url": "https://github.com/openvinotoolkit/npu_compiler" }
       ]},
-      { "name": "内核态驱动",    "items": [
-        { "label": "KMD", "detail": "intel_vpu.ko（Linux 内核 drivers/accel/ivpu）", "url": "https://github.com/torvalds/linux/tree/master/drivers/accel/ivpu" }
+      { "name": { "zh": "内核态驱动", "en": "Kernel-mode driver" }, "kernel": true, "items": [
+        { "label": "KMD",
+          "detail": { "zh": "intel_vpu.ko（Linux 内核 drivers/accel/ivpu）", "en": "intel_vpu.ko (Linux kernel drivers/accel/ivpu)" },
+          "url": "https://github.com/torvalds/linux/tree/master/drivers/accel/ivpu" }
       ]},
-      { "name": "固件",          "items": [
+      { "name": { "zh": "固件", "en": "Firmware" }, "kernel": true, "items": [
         { "label": "Firmware", "detail": "intel-fw-npu", "url": "https://github.com/intel/linux-npu-driver/tree/main/firmware" }
       ]}
     ]
   },
 
   "quickstart": [
-    { "title": "1. 确认 NPU 设备存在", "cmd": "lspci -nn | grep -iE '7d1d|ad1d|643e|b03e|fd3e|d71d'\nls -l /dev/accel/" },
-    { "title": "2. 确认内核驱动已加载", "cmd": "lsmod | grep intel_vpu\nsudo dmesg | grep -i vpu" },
-    { "title": "3. 当前用户加入 render 组（访问 /dev/accel）", "cmd": "sudo usermod -a -G render $USER\n# 重新登录后生效" },
-    { "title": "4. 安装用户态驱动", "cmd": "# 从 Release 页面下载对应发行版的 .deb 包后安装\n# https://github.com/intel/linux-npu-driver/releases\nsudo dpkg -i *.deb" },
-    { "title": "5. OpenVINO 识别 NPU", "cmd": "pip install openvino\npython3 -c \"import openvino as ov; c=ov.Core(); print(c.available_devices); print(c.get_property('NPU','FULL_DEVICE_NAME'))\"" }
+    { "title": { "zh": "1. 确认 NPU 设备存在", "en": "1. Check that the NPU device exists" },
+      "cmd": "lspci -nn | grep -iE '7d1d|ad1d|643e|b03e|fd3e|d71d'\nls -l /dev/accel/" },
+    { "title": { "zh": "2. 确认内核驱动已加载", "en": "2. Check that the kernel driver is loaded" },
+      "cmd": "lsmod | grep intel_vpu\nsudo dmesg | grep -i vpu" },
+    { "title": { "zh": "3. 当前用户加入 render 组（访问 /dev/accel）", "en": "3. Add the current user to the render group (access to /dev/accel)" },
+      "cmd": { "zh": "sudo usermod -a -G render $USER\n# 重新登录后生效", "en": "sudo usermod -a -G render $USER\n# log out and back in to take effect" } },
+    { "title": { "zh": "4. 安装用户态驱动", "en": "4. Install the user-mode driver" },
+      "cmd": {
+        "zh": "# 从 Release 页面下载对应发行版的 .deb 包后安装\n# https://github.com/intel/linux-npu-driver/releases\nsudo dpkg -i *.deb",
+        "en": "# download the .deb packages for your distro from the release page, then install\n# https://github.com/intel/linux-npu-driver/releases\nsudo dpkg -i *.deb" } },
+    { "title": { "zh": "5. OpenVINO 识别 NPU", "en": "5. Check that OpenVINO sees the NPU" },
+      "cmd": "pip install openvino\npython3 -c \"import openvino as ov; c=ov.Core(); print(c.available_devices); print(c.get_property('NPU','FULL_DEVICE_NAME'))\"" }
   ],
 
   "resources": [
-    { "group": "驱动",     "label": "linux-npu-driver（源码 & Release）", "url": "https://github.com/intel/linux-npu-driver" },
-    { "group": "驱动",     "label": "Windows NPU 驱动下载",               "url": "https://www.intel.com/content/www/us/en/download/794734/intel-npu-driver-windows.html" },
-    { "group": "推理框架", "label": "OpenVINO",                              "url": "https://github.com/openvinotoolkit/openvino" },
-    { "group": "推理框架", "label": "OpenVINO NPU Plugin 源码",              "url": "https://github.com/openvinotoolkit/openvino/tree/master/src/plugins/intel_npu" },
-    { "group": "推理框架", "label": "NPU Compiler 源码", "url": "https://github.com/openvinotoolkit/npu_compiler" },
-    { "group": "推理框架", "label": "OpenVINO GenAI 文档",                   "url": "https://openvinotoolkit.github.io/openvino.genai/" },
-    { "group": "推理框架", "label": "OpenVINO 官方文档",                     "url": "https://docs.openvino.ai/" },
-    { "group": "生态",     "label": "oneAPI Level Zero",                     "url": "https://github.com/oneapi-src/level-zero" },
-    { "group": "生态",     "label": "OpenVINO AI Plugins for GIMP",          "url": "https://github.com/intel/openvino-ai-plugins-gimp" },
-    { "group": "生态",     "label": "在 NPU 上构建 Chatbot（Medium）",        "url": "https://medium.com/openvino-toolkit/building-a-simple-chatbot-on-npu-a-step-by-step-guide-30257fb85ef3" }
+    { "group": { "zh": "驱动", "en": "Drivers" },
+      "label": { "zh": "linux-npu-driver（源码 & Release）", "en": "linux-npu-driver (source & releases)" },
+      "url": "https://github.com/intel/linux-npu-driver" },
+    { "group": { "zh": "驱动", "en": "Drivers" },
+      "label": { "zh": "Windows NPU 驱动下载", "en": "Windows NPU driver download" },
+      "url": "https://www.intel.com/content/www/us/en/download/794734/intel-npu-driver-windows.html" },
+    { "group": { "zh": "推理框架", "en": "Inference frameworks" }, "label": "OpenVINO",
+      "url": "https://github.com/openvinotoolkit/openvino" },
+    { "group": { "zh": "推理框架", "en": "Inference frameworks" },
+      "label": { "zh": "OpenVINO NPU Plugin 源码", "en": "OpenVINO NPU Plugin source" },
+      "url": "https://github.com/openvinotoolkit/openvino/tree/master/src/plugins/intel_npu" },
+    { "group": { "zh": "推理框架", "en": "Inference frameworks" },
+      "label": { "zh": "NPU Compiler 源码", "en": "NPU Compiler source" },
+      "url": "https://github.com/openvinotoolkit/npu_compiler" },
+    { "group": { "zh": "推理框架", "en": "Inference frameworks" },
+      "label": { "zh": "OpenVINO GenAI 文档", "en": "OpenVINO GenAI docs" },
+      "url": "https://openvinotoolkit.github.io/openvino.genai/" },
+    { "group": { "zh": "推理框架", "en": "Inference frameworks" },
+      "label": { "zh": "OpenVINO 官方文档", "en": "OpenVINO documentation" },
+      "url": "https://docs.openvino.ai/" },
+    { "group": { "zh": "生态", "en": "Ecosystem" }, "label": "oneAPI Level Zero",
+      "url": "https://github.com/oneapi-src/level-zero" },
+    { "group": { "zh": "生态", "en": "Ecosystem" }, "label": "OpenVINO AI Plugins for GIMP",
+      "url": "https://github.com/intel/openvino-ai-plugins-gimp" },
+    { "group": { "zh": "生态", "en": "Ecosystem" },
+      "label": { "zh": "在 NPU 上构建 Chatbot（Medium）", "en": "Building a chatbot on the NPU (Medium)" },
+      "url": "https://medium.com/openvino-toolkit/building-a-simple-chatbot-on-npu-a-step-by-step-guide-30257fb85ef3" }
   ]
 }

@@ -15,6 +15,10 @@ Directory conventions (see docs/index.md):
     docs/*.md                      -> "about" pages (shared)
     skills/<vendor>/**.md          -> module "skills" of that platform
 
+Languages: "<name>.md" is the Chinese original, "<name>.en.md" next to it is the
+English version. Both are grouped under one doc id (the ".md" path), so URLs stay
+the same when the reader switches language.
+
 Run by .github/workflows/pages.yml on every push; no local setup is needed.
 """
 
@@ -34,10 +38,26 @@ OUT = ROOT / "_site"
 CONTENT_DIRS = ("docs", "skills")
 MAX_INDEX_CHARS = 30000
 STUB_MIN_CHARS = 60  # docs with less real text than this are flagged "建设中"
+LANGS = ("zh", "en")
+CJK = re.compile(r"[\u3400-\u9fff]")
 
 
 def load_site_config() -> dict:
     return json.loads((SITE_SRC / "data" / "site.json").read_text(encoding="utf-8"))
+
+
+def localized(value, lang: str) -> str:
+    """site.json strings are either plain or {"zh": ..., "en": ...}."""
+    if isinstance(value, dict):
+        return value.get(lang) or value.get("zh") or next(iter(value.values()), "")
+    return value
+
+
+def split_lang(rel: Path) -> tuple[Path, str]:
+    """docs/a/b.en.md -> (docs/a/b.md, "en"); docs/a/b.md -> (docs/a/b.md, "zh")."""
+    if rel.name.lower().endswith(".en.md"):
+        return rel.with_name(rel.name[: -len(".en.md")] + ".md"), "en"
+    return rel, "zh"
 
 
 def pretty_name(name: str) -> str:
@@ -109,26 +129,33 @@ def classify(rel: Path, platform_ids: set[str]) -> tuple[str | None, str] | None
     return None
 
 
-def doc_title(rel: Path, heads: list[tuple[int, str]], platform: str | None, module_title: str) -> str:
-    for level, text in heads:
-        if level == 1 and text:
-            return text
-    if rel.name.lower() in ("readme.md", "readmd.md", "index.md"):
-        if platform and rel.parent.name == platform:
-            return f"{module_title} · 总览"
-        return pretty_name(rel.parent.name)
-    return pretty_name(rel.name)
+def h1_of(heads: list[tuple[int, str]]) -> str | None:
+    return next((text for level, text in heads if level == 1 and text), None)
+
+
+def auto_title(base: Path, platform: str | None, module: dict | None, module_id: str) -> dict[str, str]:
+    """Title used when a doc has no "# H1", per language."""
+    if base.name.lower() in ("readme.md", "readmd.md", "index.md"):
+        if platform and base.parent.name == platform:
+            return {
+                "zh": f"{localized(module['title'], 'zh') if module else pretty_name(module_id)} · 总览",
+                "en": f"{localized(module['title'], 'en') if module else pretty_name(module_id)} · Overview",
+            }
+        name = pretty_name(base.parent.name)
+    else:
+        name = pretty_name(base.name)
+    return {"zh": name, "en": name}
 
 
 def sort_key(doc: dict) -> tuple:
-    name = Path(doc["path"]).name.lower()
-    return (doc["module"], 0 if name in ("readme.md", "readmd.md", "index.md") else 1, doc["path"].count("/"), doc["path"])
+    name = Path(doc["id"]).name.lower()
+    return (doc["module"], 0 if name in ("readme.md", "readmd.md", "index.md") else 1, doc["id"].count("/"), doc["id"])
 
 
 def build() -> None:
     cfg = load_site_config()
     platform_ids = {p["id"] for p in cfg["platforms"]}
-    module_titles = {m["id"]: m["title"] for m in cfg["modules"]}
+    modules = {m["id"]: m for m in cfg["modules"]}
 
     if OUT.exists():
         shutil.rmtree(OUT)
@@ -136,7 +163,8 @@ def build() -> None:
     (OUT / ".nojekyll").write_text("", encoding="utf-8")
 
     dates = git_dates()
-    docs, index = [], {}
+    docs: dict[str, dict] = {}
+    index: dict[str, str] = {}
     for top in CONTENT_DIRS:
         src = ROOT / top
         if not src.is_dir():
@@ -144,30 +172,38 @@ def build() -> None:
         shutil.copytree(src, OUT / "content" / top)
         for path in sorted(src.rglob("*.md")):
             rel = path.relative_to(ROOT)
-            where = classify(rel, platform_ids)
+            base, lang = split_lang(rel)
+            where = classify(base, platform_ids)
             if where is None:
                 continue
             md = path.read_text(encoding="utf-8", errors="replace")
             heads = headings_of(md)
-            key = rel.as_posix()
-            docs.append({
-                "path": key,
+            file = rel.as_posix()
+            doc = docs.setdefault(base.as_posix(), {
+                "id": base.as_posix(),
                 "platform": where[0],
                 "module": where[1],
-                "title": doc_title(rel, heads, where[0], module_titles.get(where[1], pretty_name(where[1]))),
+                "autoTitle": auto_title(base, where[0], modules.get(where[1]), where[1]),
+                "variants": {},
+            })
+            doc["variants"][lang] = {
+                "file": file,
+                "title": h1_of(heads),
                 "headings": [h for lvl, h in heads if lvl in (2, 3)][:40],
                 "stub": is_stub(md),
-                "updated": dates.get(key, ""),
-            })
-            index[key] = strip_markdown(md)[:MAX_INDEX_CHARS]
+                "updated": dates.get(file, ""),
+                "cjk": bool(CJK.search(md)),  # a "zh" file without Chinese text is readable in English mode
+            }
+            index[file] = strip_markdown(md)[:MAX_INDEX_CHARS]
 
-    docs.sort(key=sort_key)
-    manifest = {"generated": dt.datetime.now(dt.timezone.utc).isoformat(timespec="seconds"), "docs": docs}
+    doc_list = sorted(docs.values(), key=sort_key)
+    manifest = {"generated": dt.datetime.now(dt.timezone.utc).isoformat(timespec="seconds"), "docs": doc_list}
     (OUT / "data" / "manifest.json").write_text(json.dumps(manifest, ensure_ascii=False, indent=1), encoding="utf-8")
     (OUT / "data" / "search-index.json").write_text(json.dumps(index, ensure_ascii=False), encoding="utf-8")
 
-    stubs = sum(d["stub"] for d in docs)
-    print(f"Built {OUT.relative_to(ROOT)}/ : {len(docs)} docs ({len(docs) - stubs} written, {stubs} stubs)")
+    translated = sum("en" in d["variants"] for d in doc_list)
+    stubs = sum(all(v["stub"] for v in d["variants"].values()) for d in doc_list)
+    print(f"Built {OUT.relative_to(ROOT)}/ : {len(doc_list)} docs ({len(doc_list) - stubs} written, {stubs} stubs, {translated} with English version)")
 
 
 def main() -> int:

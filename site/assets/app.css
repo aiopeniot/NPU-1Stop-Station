@@ -127,7 +127,16 @@ kbd { display: inline-block; min-width: 20px; padding: 1px 5px; border: 1px soli
 .sr-foot { border-top: 1px solid var(--border); margin-top: 4px; display: flex; justify-content: space-between; }
 mark { background: var(--mark); color: inherit; border-radius: 2px; padding: 0 1px; }
 
-.actions { display: flex; gap: 4px; flex-shrink: 0; }
+.actions { display: flex; align-items: center; gap: 4px; flex-shrink: 0; }
+
+/* language switch: segmented 中 | EN */
+.lang-switch { display: inline-flex; padding: 2px; margin-right: 4px; border: 1px solid var(--border); border-radius: 8px; background: var(--bg-soft); }
+.lang-switch button {
+  min-width: 34px; height: 28px; padding: 0 8px; border: 0; border-radius: 6px; background: none;
+  color: var(--text-2); font-size: 13px; font-weight: 600; cursor: pointer;
+}
+.lang-switch button:hover { color: var(--text); }
+.lang-switch button.on { background: var(--card); color: var(--link); box-shadow: 0 1px 3px rgba(0, 0, 0, .12); }
 .icon-btn {
   display: inline-flex; align-items: center; justify-content: center; width: 36px; height: 36px; border-radius: 8px;
   border: 0; background: none; color: var(--text-2); cursor: pointer; font-size: 18px;
@@ -286,6 +295,7 @@ pre.quickstart .qs-title { color: var(--text); font-weight: 700; }
 .wip-banner .wb-text { flex: 1; font-size: 14px; }
 .wip-banner .wb-text b { display: block; }
 .wip-banner .wb-text span { color: var(--text-2); font-size: 13px; }
+.wip-banner.lang-banner { border-color: color-mix(in srgb, var(--accent) 35%, var(--border)); background: var(--accent-soft); }
 
 .doc-list { display: flex; flex-direction: column; gap: 10px; }
 .doc-row { display: flex; gap: 14px; padding: 14px 16px; border: 1px solid var(--border); border-radius: var(--radius); background: var(--card); color: var(--text); }
@@ -363,6 +373,9 @@ pre:hover .copy-btn, .copy-btn:focus-visible { opacity: 1; }
 }
 @media (max-width: 560px) {
   .actions #repoLink { display: none; }
+  .search { min-width: 0; }
+  .lang-switch { margin-right: 0; }
+  .lang-switch button { min-width: 30px; padding: 0 6px; }
   .pager { grid-template-columns: 1fr; }
   .pager .next { grid-column: 1; }
 }

@@ -23,6 +23,15 @@ NPU 1Stop Station 把分散在各厂商的 NPU 公开资料按**平台 × 知识
 
 平台总览页中的平台矩阵、软件栈、快速上手和官方资源，来自 `site/data/platforms/<平台>.json`，并且全部可以被全站搜索命中。新增平台时，复制 `intel.json` 修改即可。
 
+## 多语言
+
+站点支持中文和英文，右上角「中 | EN」切换。
+
+- 英文版文档放在原文件旁边，命名为 `<文件名>.en.md`，例如 `docs/faq/intel/README.en.md`。中英文两个文件共用同一个页面地址。
+- 还没有英文版的页面，在英文模式下显示中文原文，并提示「Translate on GitHub」。本身就是英文写的文档不会出现这个提示。
+- 文档之间的链接请写中文文件名（如 `disclaimer.md`），站点会自动打开当前语言的版本。
+- `site/data/` 下 JSON 中的文字可以写成 `{"zh": "...", "en": "..."}`；只写一个字符串表示两种语言相同。
+
 ## 发布
 
 推送到 `master` 分支后，GitHub Actions（`.github/workflows/pages.yml`）会自动构建并发布到 GitHub Pages，可在仓库的 Actions 页面查看构建结果。构建脚本位于 `.github/scripts/build_site.py`，仅在 CI 中运行。

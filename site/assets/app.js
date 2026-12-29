@@ -4,8 +4,12 @@
  *   #/<platform>                       platform dashboard
  *   #/<platform>/s/<section>           dashboard, scrolled to a section (specs, stack, quickstart, resources)
  *   #/<platform>/m/<module>            module: list of docs
- *   #/<platform>/d/<repo path>.md?q=   doc reader (q = terms to highlight)
+ *   #/<platform>/d/<doc id>.md?q=      doc reader (q = terms to highlight)
  *   #/<platform>/search?q=&all=1       full search results
+ *
+ * Languages: UI strings live in I18N below. Data strings in site.json / platforms/*.json are
+ * either plain strings or {"zh": ..., "en": ...}. Docs: "x.md" is Chinese, "x.en.md" English;
+ * both share the doc id "x.md", so URLs don't change with the language.
  *
  * Data:
  *   data/site.json                 platforms + modules (hand edited)
@@ -23,18 +27,146 @@
   const LS_PLATFORM = "npu1s-platform";
   const LS_THEME = "npu1s-theme";
   const LS_NAV = "npu1s-nav-collapsed";
+  const LS_LANG = "npu1s-lang";
+
+  /* ---------------- i18n ---------------- */
+
+  const I18N = {
+    zh: {
+      openNav: "打开导航", search: "搜索", searchPlaceholder: "搜索文档、术语、环境变量、型号…",
+      language: "语言", theme: "切换深浅色", repo: "GitHub 仓库", nav: "导航", toc: "本页目录",
+      navCollapse: "收起侧栏", navExpand: "展开侧栏",
+      platformTitle: "当前平台：{name} · {product}（点击切换）", switchPlatform: "切换 NPU 平台", planned: "规划中",
+      navPlatform: "平台", overview: "平台总览", navModules: "知识模块", navAbout: "关于",
+      plannedIntro: "{product} 平台的知识库正在规划中。欢迎贡献公开资料、部署经验与实测数据！",
+      howToContribute: "如何为 {name} 贡献内容",
+      contribSteps: "1. 新建平台数据文件 <code>site/data/platforms/{id}.json</code>（可参考 <code>intel.json</code>）<br>" +
+        "2. 按模块新增文档：<code>docs/&lt;模块&gt;/{id}/*.md</code>，例如 <code>docs/deployment/{id}/README.md</code><br>" +
+        "3. 在 <code>site/data/site.json</code> 中把该平台的 <code>status</code> 改为 <code>active</code>",
+      newFirstDoc: "✏️ 新建第一篇文档", readGuide: "📖 阅读贡献指南",
+      specs: "平台矩阵", specsSub: "各代 NPU 公开参数", stack: "软件栈", stackSub: "自上而下",
+      quick: "快速上手", quickSub: "Linux 环境自检", resources: "官方资源",
+      jumpSpecs: "📊 平台矩阵", jumpStack: "🧱 软件栈", jumpQuick: "⚡ 快速上手", jumpResources: "🔗 官方资源",
+      moduleEmpty: "该模块暂无内容", dirConvention: "目录约定：", addDoc: "＋ 新增文档", wip: "建设中", readable: "可阅读",
+      docNotFound: "文档不存在", notFoundBody: "未找到 {path}", backHome: "返回总览",
+      updated: "更新于 {date}", edit: "✏️ 在 GitHub 编辑",
+      wipTitle: "本页正在建设中", wipBody: "内容尚未完善，欢迎基于公开资料补充（请遵循合规声明）。", contribute: "参与贡献",
+      fallbackTitle: "暂无中文版本", fallbackBody: "当前显示英文原文。", translate: "贡献翻译",
+      prev: "← 上一篇", next: "下一篇 →", copy: "复制", copied: "已复制 ✓",
+      shared: "通用", kindSpec: "规格", kindStack: "软件栈", kindQuick: "上手", kindResource: "资源",
+      scope: "范围：", scopeCur: "{name} + 通用", scopeAll: "全部平台",
+      noResults: "没有找到与「{q}」相关的内容", searchHint: "↑↓ 选择 · ↵ 打开 · Esc 关闭",
+      viewAll: "查看全部 {n} 条 →", nResults: "{n} 条结果", searchTitle: "搜索「{q}」",
+      noResultsTitle: "没有结果", noResultsBody: "试试更短的关键词，或切换到「全部平台」",
+      pageError: "页面加载失败", dataError: "站点数据加载失败",
+      dataErrorBody: "请在仓库 Actions 页面确认 “Deploy GitHub Pages” 构建是否成功。",
+      footerTag: "内容均来自公开资料", disclaimer: "合规声明", feedback: "反馈 / 贡献", built: "构建于 {t}",
+    },
+    en: {
+      openNav: "Open navigation", search: "Search", searchPlaceholder: "Search docs, terms, env vars, models…",
+      language: "Language", theme: "Toggle light / dark", repo: "GitHub repository", nav: "Navigation", toc: "On this page",
+      navCollapse: "Collapse sidebar", navExpand: "Expand sidebar",
+      platformTitle: "Platform: {name} · {product} (click to switch)", switchPlatform: "Switch NPU platform", planned: "Planned",
+      navPlatform: "Platform", overview: "Overview", navModules: "Knowledge", navAbout: "About",
+      plannedIntro: "The {product} knowledge base is being planned. Public material, deployment experience and measured data are welcome!",
+      howToContribute: "How to contribute for {name}",
+      contribSteps: "1. Add a platform data file <code>site/data/platforms/{id}.json</code> (see <code>intel.json</code>)<br>" +
+        "2. Add docs per module: <code>docs/&lt;module&gt;/{id}/*.md</code>, e.g. <code>docs/deployment/{id}/README.md</code><br>" +
+        "3. Set the platform's <code>status</code> to <code>active</code> in <code>site/data/site.json</code>",
+      newFirstDoc: "✏️ Create the first doc", readGuide: "📖 Contributor guide",
+      specs: "Platform Matrix", specsSub: "Public specs by NPU generation", stack: "Software Stack", stackSub: "Top to bottom",
+      quick: "Quick Start", quickSub: "Linux environment check", resources: "Official Resources",
+      jumpSpecs: "📊 Platform matrix", jumpStack: "🧱 Software stack", jumpQuick: "⚡ Quick start", jumpResources: "🔗 Resources",
+      moduleEmpty: "No documents yet", dirConvention: "Directory: ", addDoc: "+ New doc", wip: "In progress", readable: "Ready",
+      docNotFound: "Document not found", notFoundBody: "Cannot find {path}", backHome: "Back to overview",
+      updated: "Updated {date}", edit: "✏️ Edit on GitHub",
+      wipTitle: "This page is under construction", wipBody: "Content is incomplete. Contributions based on public sources are welcome (see the compliance statement).", contribute: "Contribute",
+      fallbackTitle: "Not translated yet", fallbackBody: "This page is only available in Chinese for now, so the original is shown.", translate: "Translate on GitHub",
+      prev: "← Previous", next: "Next →", copy: "Copy", copied: "Copied ✓",
+      shared: "Shared", kindSpec: "Spec", kindStack: "Stack", kindQuick: "Quick start", kindResource: "Resource",
+      scope: "Scope:", scopeCur: "{name} + shared", scopeAll: "All platforms",
+      noResults: "No results for “{q}”", searchHint: "↑↓ select · ↵ open · Esc close",
+      viewAll: "View all {n} results →", nResults: "{n} results", searchTitle: "Search “{q}”",
+      noResultsTitle: "No results", noResultsBody: "Try a shorter keyword, or switch to “All platforms”.",
+      pageError: "Failed to load the page", dataError: "Failed to load site data",
+      dataErrorBody: "Check that the “Deploy GitHub Pages” run succeeded on the repository's Actions page.",
+      footerTag: "Built from public sources", disclaimer: "Compliance", feedback: "Feedback / Contribute", built: "Built {t}",
+    },
+  };
 
   const S = {
     cfg: null,
-    docs: [],
+    rawDocs: [],        // manifest docs, all language variants
+    docs: [],           // docs resolved for the current language (see localizeDocs)
     generated: "",
     platformData: {},   // id -> data | null
     mdCache: {},
-    index: null,        // path -> text
+    index: null,        // file path -> text
     platform: null,
     route: null,
     searchAll: false,
+    lang: detectLang(),
   };
+
+  function detectLang() {
+    const saved = localStorage.getItem(LS_LANG);
+    if (saved === "zh" || saved === "en") return saved;
+    return /^zh/i.test(navigator.language || "") ? "zh" : "en";
+  }
+
+  /** UI string by key, with {placeholders}. */
+  function t(key, vars = {}) {
+    const s = I18N[S.lang][key] ?? I18N.zh[key] ?? key;
+    return s.replace(/\{(\w+)\}/g, (_, k) => vars[k] ?? "");
+  }
+
+  /** Data string: plain, or {"zh": ..., "en": ...}. */
+  function L(v, lang = S.lang) {
+    if (v && typeof v === "object" && !Array.isArray(v)) return v[lang] ?? v.zh ?? v.en ?? "";
+    return v ?? "";
+  }
+
+  /** Pick each doc's variant for the current language (falling back to the other one). */
+  function localizeDocs() {
+    const other = S.lang === "zh" ? "en" : "zh";
+    S.docs = S.rawDocs.map((d) => {
+      const want = d.variants[S.lang];
+      const v = want || d.variants[other];
+      return {
+        path: d.id,                 // stable id used in URLs
+        file: v.file,               // the markdown file actually shown
+        platform: d.platform,
+        module: d.module,
+        title: v.title || L(d.autoTitle),
+        headings: v.headings,
+        stub: v.stub,
+        updated: v.updated,
+        // Only flag missing translations English readers can't read (Chinese text).
+        fallback: !want && S.lang === "en" && v.cjk,
+      };
+    });
+  }
+
+  function applyStaticI18n() {
+    document.documentElement.lang = S.lang === "zh" ? "zh-CN" : "en";
+    $$("[data-i18n]").forEach((el) => (el.textContent = t(el.dataset.i18n)));
+    $$("[data-i18n-placeholder]").forEach((el) => (el.placeholder = t(el.dataset.i18nPlaceholder)));
+    $$("[data-i18n-title]").forEach((el) => (el.title = t(el.dataset.i18nTitle)));
+    $$("[data-i18n-aria-label]").forEach((el) => el.setAttribute("aria-label", t(el.dataset.i18nAriaLabel)));
+    $("#langSwitch").innerHTML = (S.cfg.languages || []).map((l) =>
+      `<button data-lang="${esc(l.id)}" class="${l.id === S.lang ? "on" : ""}" aria-pressed="${l.id === S.lang}" title="${esc(l.name)}">${esc(l.label)}</button>`).join("");
+    const collapsed = $(".layout").classList.contains("nav-collapsed");
+    $("#navToggle").title = t(collapsed ? "navExpand" : "navCollapse");
+  }
+
+  function setLang(lang) {
+    if (lang === S.lang || !I18N[lang]) return;
+    S.lang = lang;
+    localStorage.setItem(LS_LANG, lang);
+    localizeDocs();
+    applyStaticI18n();
+    onRoute({ keepScroll: true });
+  }
 
   /* ---------------- data ---------------- */
 
@@ -58,23 +190,24 @@
     return S.index;
   }
 
-  async function loadMarkdown(path) {
-    if (!(path in S.mdCache)) {
-      const r = await fetch(`content/${enc(path)}`, { cache: "no-cache" });
-      if (!r.ok) throw new Error(`${path}: ${r.status}`);
-      S.mdCache[path] = await r.text();
+  async function loadMarkdown(file) {
+    if (!(file in S.mdCache)) {
+      const r = await fetch(`content/${enc(file)}`, { cache: "no-cache" });
+      if (!r.ok) throw new Error(`${file}: ${r.status}`);
+      S.mdCache[file] = await r.text();
     }
-    return S.mdCache[path];
+    return S.mdCache[file];
   }
 
   const platformById = (id) => S.cfg.platforms.find((p) => p.id === id);
-  const moduleById = (id) => S.cfg.modules.find((m) => m.id === id) || { id, title: id, en: id, icon: "📄", desc: "" };
+  const moduleById = (id) => S.cfg.modules.find((m) => m.id === id) || { id, title: id, icon: "📄", desc: "" };
   const docsFor = (pid) => S.docs.filter((d) => d.platform === pid || d.platform === null);
   const docsOfModule = (pid, mid) => docsFor(pid).filter((d) => d.module === mid);
   const docByPath = (path) => S.docs.find((d) => d.path === path);
   const repoUrl = () => `https://github.com/${S.cfg.repo}`;
-  const editUrl = (path) => `${repoUrl()}/edit/${S.cfg.branch}/${enc(path)}`;
-  const newFileUrl = (dir) => `${repoUrl()}/new/${S.cfg.branch}/${enc(dir)}`;
+  const editUrl = (file) => `${repoUrl()}/edit/${S.cfg.branch}/${enc(file)}`;
+  const newFileUrl = (dir, filename) => `${repoUrl()}/new/${S.cfg.branch}/${enc(dir)}${filename ? `?filename=${encodeURIComponent(filename)}` : ""}`;
+  const dateFmt = (d) => d.toLocaleString(S.lang === "zh" ? "zh-CN" : "en-US", { hour12: false });
 
   /** Modules shown for a platform: configured order first, then any extra module dirs found in the manifest. */
   function modulesFor(pid) {
@@ -95,7 +228,7 @@
   const href = (pid, view, arg, query) =>
     `#/${pid}${view ? "/" + view : ""}${arg ? "/" + enc(arg) : ""}${query ? "?" + new URLSearchParams(query) : ""}`;
 
-  async function onRoute() {
+  async function onRoute(opts = {}) {
     const r = parseRoute();
     if (!r.platform || !platformById(r.platform)) {
       const saved = localStorage.getItem(LS_PLATFORM);
@@ -110,6 +243,7 @@
     closeSidebar();
 
     const main = $("#main");
+    const scrollY = window.scrollY;
     let view;
     try {
       if (r.view === "d") view = await renderDoc(r);
@@ -118,14 +252,15 @@
       else view = await renderHome(r);
     } catch (e) {
       console.error(e);
-      view = { html: emptyState("⚠️", "页面加载失败", esc(e.message)), toc: false };
+      view = { html: emptyState("⚠️", t("pageError"), esc(e.message)), toc: false };
     }
     main.innerHTML = `<div class="page">${view.html}${footer()}</div>`;
     $(".layout").classList.toggle("no-toc", !view.toc);
+    if (!view.toc) $("#toc").innerHTML = "";
     if (view.after) view.after(main);
     renderSidebar();
-    if (!view.keepScroll) window.scrollTo(0, 0);
-    if (r.view === "s" && r.arg) scrollToSection(r.arg);
+    window.scrollTo(0, opts.keepScroll ? scrollY : 0);
+    if (r.view === "s" && r.arg && !opts.keepScroll) scrollToSection(r.arg);
   }
 
   /* ---------------- platform switcher ---------------- */
@@ -136,18 +271,18 @@
     const p = platformById(pid);
     document.documentElement.style.setProperty("--accent", p.color || "#0071c5");
     $("#platformName").textContent = p.name;
-    $("#platformBtn").title = `当前平台：${p.name} · ${p.product}（点击切换）`;
+    $("#platformBtn").title = t("platformTitle", { name: p.name, product: p.product });
     document.title = `${p.name} · ${S.cfg.title}`;
     renderPlatformMenu();
   }
 
   function renderPlatformMenu() {
     const menu = $("#platformMenu");
-    menu.innerHTML = `<div class="menu-label">切换 NPU 平台</div>` + S.cfg.platforms.map((p) => `
+    menu.innerHTML = `<div class="menu-label">${t("switchPlatform")}</div>` + S.cfg.platforms.map((p) => `
       <button class="platform-opt" role="option" data-pid="${esc(p.id)}" aria-selected="${p.id === S.platform}">
         <span class="dot" style="background:${esc(p.color)}"></span>
-        <span class="po-main"><span class="po-name">${esc(p.name)}</span><span class="po-sub">${esc(p.product)}</span></span>
-        ${p.status === "active" ? "" : `<span class="badge">规划中</span>`}
+        <span class="po-main"><span class="po-name">${esc(p.name)}</span><span class="po-sub">${esc(L(p.product))}</span></span>
+        ${p.status === "active" ? "" : `<span class="badge">${t("planned")}</span>`}
         ${p.id === S.platform ? `<span class="check">✓</span>` : ""}
       </button>`).join("");
   }
@@ -186,7 +321,7 @@
       const docs = docsOfModule(pid, m.id);
       const done = docs.filter((d) => !d.stub).length;
       const count = docs.length ? `<span class="ni-count">${done}/${docs.length}</span>` : `<span class="ni-count">—</span>`;
-      let html = item(href(pid, "m", m.id), m.icon, m.title, count, curModule === m.id && !curDoc, curModule === m.id ? "current" : "");
+      let html = item(href(pid, "m", m.id), m.icon, L(m.title), count, curModule === m.id && !curDoc, curModule === m.id ? "current" : "");
       if (curModule === m.id && docs.length) {
         html += `<div class="nav-sub">${docs.map((d) => item(href(pid, "d", d.path), "", d.title, "", curDoc?.path === d.path, d.stub ? "stub" : "")).join("")}</div>`;
       }
@@ -196,11 +331,11 @@
     const mods = modulesFor(pid);
     const about = S.docs.filter((d) => d.module === "about");
     $("#navScroll").innerHTML = `
-      <div class="nav-label">平台</div>
-      ${item(href(pid), "🏠", "平台总览", "", r.view === "home" || r.view === "s")}
-      <div class="nav-label">知识模块</div>
+      <div class="nav-label">${t("navPlatform")}</div>
+      ${item(href(pid), "🏠", t("overview"), "", r.view === "home" || r.view === "s")}
+      <div class="nav-label">${t("navModules")}</div>
       ${mods.filter((m) => !m.shared).map(moduleBlock).join("")}
-      <div class="nav-label">关于</div>
+      <div class="nav-label">${t("navAbout")}</div>
       ${mods.filter((m) => m.shared).map(moduleBlock).join("")}
       ${about.map((d) => item(href(pid, "d", d.path), "📄", d.title, "", curDoc?.path === d.path)).join("")}
     `;
@@ -217,59 +352,58 @@
       return {
         html: `
         <section class="hero">
-          <h1><span class="dot" style="width:14px;height:14px"></span>${esc(p.name)} <span class="badge">规划中</span></h1>
-          <p>${esc(p.product)} 平台的知识库正在规划中。欢迎贡献公开资料、部署经验与实测数据！</p>
+          <h1><span class="dot" style="width:14px;height:14px"></span>${esc(p.name)} <span class="badge">${t("planned")}</span></h1>
+          <p>${esc(t("plannedIntro", { product: L(p.product) }))}</p>
         </section>
-        ${emptyState("🧭", `如何为 ${esc(p.name)} 贡献内容`, `
-          1. 新建平台数据文件 <code>site/data/platforms/${esc(pid)}.json</code>（可参考 <code>intel.json</code>）<br>
-          2. 按模块新增文档：<code>docs/&lt;模块&gt;/${esc(pid)}/*.md</code>，例如 <code>docs/deployment/${esc(pid)}/README.md</code><br>
-          3. 在 <code>site/data/site.json</code> 中把该平台的 <code>status</code> 改为 <code>active</code>`,
-          `<a class="btn primary" href="${newFileUrl(`docs/concepts/${pid}`)}" target="_blank" rel="noopener">✏️ 新建第一篇文档</a>
-           <a class="btn" href="${href(pid, "d", "docs/index.md")}">📖 阅读贡献指南</a>`)}`,
+        ${emptyState("🧭", esc(t("howToContribute", { name: p.name })), t("contribSteps", { id: esc(pid) }),
+          `<a class="btn primary" href="${newFileUrl(`docs/concepts/${pid}`)}" target="_blank" rel="noopener">${t("newFirstDoc")}</a>
+           <a class="btn" href="${href(pid, "d", "docs/index.md")}">${t("readGuide")}</a>`)}`,
         toc: false,
       };
     }
 
-    const sec = (id, title, sub, body, more = "") =>
-      `<section class="section" id="sec-${id}"><div class="section-head"><h2>${title}</h2>${sub ? `<span class="sub">${sub}</span>` : ""}${more}</div>${body}</section>`;
+    const sec = (id, title, sub, body) =>
+      `<section class="section" id="sec-${id}"><div class="section-head"><h2>${title}</h2>${sub ? `<span class="sub">${sub}</span>` : ""}</div>${body}</section>`;
 
     const g = data.generations;
-    const specs = g ? `<div class="table-wrap"><table><thead><tr>${g.columns.map((c) => `<th>${esc(c)}</th>`).join("")}</tr></thead>
-      <tbody>${g.rows.map((row) => `<tr>${row.map((c, i) => `<td>${/^0x[0-9a-f]+$/i.test(c) ? `<code>${esc(c)}</code>` : esc(c)}</td>`).join("")}</tr>`).join("")}</tbody></table></div>
-      ${g.note ? `<div class="note">ⓘ ${esc(g.note)}</div>` : ""}` : "";
+    const specs = g ? `<div class="table-wrap"><table><thead><tr>${g.columns.map((c) => `<th>${esc(L(c))}</th>`).join("")}</tr></thead>
+      <tbody>${g.rows.map((row) => `<tr>${row.map((c) => { const v = L(c); return `<td>${/^0x[0-9a-f]+$/i.test(v) ? `<code>${esc(v)}</code>` : esc(v)}</td>`; }).join("")}</tr>`).join("")}</tbody></table></div>
+      ${g.note ? `<div class="note">ⓘ ${esc(L(g.note))}</div>` : ""}` : "";
 
     const stack = data.stack ? `<div class="stack">${data.stack.layers.map((l) => `
-      <div class="stack-row ${/内核|固件/.test(l.name) ? "kernel" : ""}"><div class="stack-name">${esc(l.name)}</div><div class="stack-items">
-        ${l.items.map((it) => `<a class="stack-item" href="${esc(it.url)}" target="_blank" rel="noopener"><b>${esc(it.label)}</b><span>${esc(it.detail)}</span></a>`).join("")}
-      </div></div>`).join("")}</div>${data.stack.note ? `<div class="note">ⓘ ${esc(data.stack.note)}</div>` : ""}` : "";
+      <div class="stack-row ${l.kernel ? "kernel" : ""}"><div class="stack-name">${esc(L(l.name))}</div><div class="stack-items">
+        ${l.items.map((it) => `<a class="stack-item" href="${esc(it.url)}" target="_blank" rel="noopener"><b>${esc(L(it.label))}</b><span>${esc(L(it.detail))}</span></a>`).join("")}
+      </div></div>`).join("")}</div>${data.stack.note ? `<div class="note">ⓘ ${esc(L(data.stack.note))}</div>` : ""}` : "";
 
     // All steps in one copyable block; step titles are shell comments rendered in bold.
     const quick = data.quickstart ? `<pre class="quickstart"><code>${data.quickstart.map((s) =>
-      `<b class="qs-title"># ${esc(s.title)}</b>\n${esc(s.cmd)}`).join("\n\n")}</code></pre>` : "";
+      `<b class="qs-title"># ${esc(L(s.title))}</b>\n${esc(L(s.cmd))}`).join("\n\n")}</code></pre>` : "";
 
+    const groups = new Map();
+    (data.resources || []).forEach((r) => {
+      const gname = L(r.group);
+      if (!groups.has(gname)) groups.set(gname, []);
+      groups.get(gname).push(r);
+    });
+    const res = `<div class="res-groups">${[...groups].map(([gname, items]) =>
+      `<div class="res-group"><h3>${esc(gname)}</h3>${items.map((r) => `<a href="${esc(r.url)}" target="_blank" rel="noopener">${esc(L(r.label))}</a>`).join("")}</div>`).join("")}</div>`;
 
-
-    const groups = {};
-    (data.resources || []).forEach((r) => (groups[r.group] = groups[r.group] || []).push(r));
-    const res = `<div class="res-groups">${Object.entries(groups).map(([gname, items]) =>
-      `<div class="res-group"><h3>${esc(gname)}</h3>${items.map((r) => `<a href="${esc(r.url)}" target="_blank" rel="noopener">${esc(r.label)}</a>`).join("")}</div>`).join("")}</div>`;
-
-    const jumps = [["specs", "📊 平台矩阵"], ["stack", "🧱 软件栈"], ["quickstart", "⚡ 快速上手"], ["resources", "🔗 官方资源"]]
-      .filter(([id]) => ({ specs: g, stack: data.stack, quickstart: data.quickstart, resources: data.resources })[id])
-      .map(([id, label]) => `<a class="btn" href="${href(pid, "s", id)}">${label}</a>`).join("");
+    const jumps = [["specs", "jumpSpecs", g], ["stack", "jumpStack", data.stack], ["quickstart", "jumpQuick", data.quickstart], ["resources", "jumpResources", data.resources]]
+      .filter(([, , has]) => has)
+      .map(([id, key]) => `<a class="btn" href="${href(pid, "s", id)}">${t(key)}</a>`).join("");
 
     return {
       html: `
       <section class="hero">
-        <h1><span class="dot" style="width:14px;height:14px"></span>${esc(data.name || p.name)}</h1>
-        <p>${esc(data.tagline || p.product)}</p>
-        ${data.tags ? `<div class="tags">${data.tags.map((t) => `<span class="tag">${esc(t)}</span>`).join("")}</div>` : ""}
+        <h1><span class="dot" style="width:14px;height:14px"></span>${esc(L(data.name) || p.name)}</h1>
+        <p>${esc(L(data.tagline) || L(p.product))}</p>
+        ${data.tags ? `<div class="tags">${data.tags.map((x) => `<span class="tag">${esc(L(x))}</span>`).join("")}</div>` : ""}
         <div class="jump">${jumps}</div>
       </section>
-      ${specs ? sec("specs", "平台矩阵", "各代 NPU 公开参数", specs) : ""}
-      ${stack ? sec("stack", "软件栈", "自上而下", stack) : ""}
-      ${quick ? sec("quickstart", "快速上手", "Linux 环境自检", quick) : ""}
-      ${data.resources ? sec("resources", "官方资源", "", res) : ""}`,
+      ${specs ? sec("specs", t("specs"), t("specsSub"), specs) : ""}
+      ${stack ? sec("stack", t("stack"), t("stackSub"), stack) : ""}
+      ${quick ? sec("quickstart", t("quick"), t("quickSub"), quick) : ""}
+      ${data.resources ? sec("resources", t("resources"), "", res) : ""}`,
       toc: false,
       after: enhanceCode,
     };
@@ -291,19 +425,21 @@
     const m = moduleById(r.arg);
     const docs = docsOfModule(pid, m.id);
     const dir = m.id === "skills" ? `skills/${pid}` : `docs/${m.id}/${pid}`;
+    // In Chinese, show the English module name as a subtitle.
+    const sub = S.lang === "zh" && L(m.title, "en") !== L(m.title, "zh") ? L(m.title, "en") : "";
     const list = docs.length ? `<div class="doc-list">${docs.map((d) => `
       <a class="doc-row" href="${href(pid, "d", d.path)}">
         <div class="dr-main"><div class="dr-title">${esc(d.title)}</div>
-          <div class="dr-heads">${d.headings.length ? esc(d.headings.slice(0, 6).join(" · ")) : `<span style="opacity:.7">${esc(d.path)}</span>`}</div></div>
-        <div class="dr-side">${d.stub ? `<span class="badge wip">建设中</span>` : `<span class="badge ok">可阅读</span>`}${d.updated ? `<span>${esc(d.updated)}</span>` : ""}</div>
+          <div class="dr-heads">${d.headings.length ? esc(d.headings.slice(0, 6).join(" · ")) : `<span style="opacity:.7">${esc(d.file)}</span>`}</div></div>
+        <div class="dr-side">${d.stub ? `<span class="badge wip">${t("wip")}</span>` : `<span class="badge ok">${t("readable")}</span>`}${d.updated ? `<span>${esc(d.updated)}</span>` : ""}</div>
       </a>`).join("")}</div>`
-      : emptyState(m.icon, "该模块暂无内容", `目录约定：<code>${esc(dir)}/</code>`, "");
+      : emptyState(m.icon, t("moduleEmpty"), `${t("dirConvention")}<code>${esc(dir)}/</code>`, "");
     return {
       html: `
-        <div class="crumbs"><a href="${href(pid)}">${esc(platformById(pid).name)}</a><span>/</span><span>${esc(m.title)}</span></div>
-        <div class="section-head" style="margin-bottom:4px"><h2 style="font-size:26px">${m.icon} ${esc(m.title)}</h2><span class="sub">${esc(m.en)}</span>
-          <a class="more" href="${newFileUrl(dir)}" target="_blank" rel="noopener">＋ 新增文档</a></div>
-        <p style="color:var(--text-2);margin:0 0 20px">${esc(m.desc)}</p>
+        <div class="crumbs"><a href="${href(pid)}">${esc(platformById(pid).name)}</a><span>/</span><span>${esc(L(m.title))}</span></div>
+        <div class="section-head" style="margin-bottom:4px"><h2 style="font-size:26px">${m.icon} ${esc(L(m.title))}</h2>${sub ? `<span class="sub">${esc(sub)}</span>` : ""}
+          <a class="more" href="${newFileUrl(dir)}" target="_blank" rel="noopener">${t("addDoc")}</a></div>
+        <p style="color:var(--text-2);margin:0 0 20px">${esc(L(m.desc))}</p>
         ${list}`,
       toc: false,
     };
@@ -314,35 +450,40 @@
   async function renderDoc(r) {
     const pid = S.platform;
     const doc = docByPath(r.arg);
-    if (!doc) return { html: emptyState("🔍", "文档不存在", `未找到 <code>${esc(r.arg)}</code>`, `<a class="btn" href="${href(pid)}">返回总览</a>`), toc: false };
-    const md = await loadMarkdown(doc.path);
+    if (!doc) return { html: emptyState("🔍", t("docNotFound"), t("notFoundBody", { path: `<code>${esc(r.arg)}</code>` }), `<a class="btn" href="${href(pid)}">${t("backHome")}</a>`), toc: false };
+    const md = await loadMarkdown(doc.file);
     const m = moduleById(doc.module);
     const siblings = doc.module === "about" ? [] : docsOfModule(pid, doc.module);
     const i = siblings.findIndex((d) => d.path === doc.path);
     const prev = siblings[i - 1], next = siblings[i + 1];
     const body = window.marked ? window.marked.parse(md, { gfm: true }) : `<pre>${esc(md)}</pre>`;
+    const enName = doc.path.replace(/\.md$/i, ".en.md");
+    const enDir = enName.split("/").slice(0, -1).join("/");
 
     const html = `
       <div class="crumbs"><a href="${href(pid)}">${esc(platformById(pid).name)}</a><span>/</span>
-        ${doc.module === "about" ? "<span>关于</span>" : `<a href="${href(pid, "m", doc.module)}">${esc(m.title)}</a>`}</div>
+        ${doc.module === "about" ? `<span>${t("navAbout")}</span>` : `<a href="${href(pid, "m", doc.module)}">${esc(L(m.title))}</a>`}</div>
       <div class="doc-meta">
-        <span>📄 ${esc(doc.path)}</span>
-        ${doc.updated ? `<span>🕒 更新于 ${esc(doc.updated)}</span>` : ""}
-        <a href="${editUrl(doc.path)}" target="_blank" rel="noopener">✏️ 在 GitHub 编辑</a>
+        <span>📄 ${esc(doc.file)}</span>
+        ${doc.updated ? `<span>🕒 ${t("updated", { date: esc(doc.updated) })}</span>` : ""}
+        <a href="${editUrl(doc.file)}" target="_blank" rel="noopener">${t("edit")}</a>
       </div>
-      ${doc.stub ? `<div class="wip-banner"><span style="font-size:24px">🚧</span><div class="wb-text"><b>本页正在建设中</b><span>内容尚未完善，欢迎基于公开资料补充（请遵循合规声明）。</span></div>
-        <a class="btn primary" href="${editUrl(doc.path)}" target="_blank" rel="noopener">参与贡献</a></div>` : ""}
+      ${doc.stub ? `<div class="wip-banner"><span style="font-size:24px">🚧</span><div class="wb-text"><b>${t("wipTitle")}</b><span>${t("wipBody")}</span></div>
+        <a class="btn primary" href="${editUrl(doc.file)}" target="_blank" rel="noopener">${t("contribute")}</a></div>` : ""}
+      ${doc.fallback ? `<div class="wip-banner lang-banner"><span style="font-size:22px">🌐</span><div class="wb-text"><b>${t("fallbackTitle")}</b><span>${t("fallbackBody")}</span></div>
+        <a class="btn" href="${newFileUrl(enDir, enName.split("/").pop())}" target="_blank" rel="noopener">${t("translate")}</a></div>` : ""}
       ${/^\s*#\s/.test(md) ? "" : `<h1 class="doc-title" style="font-size:28px;margin:0 0 16px">${esc(doc.title)}</h1>`}
-      <article class="md" id="article">${body}</article>
+      <article class="md" id="article" lang="${doc.fallback ? "zh-CN" : ""}">${body}</article>
       ${prev || next ? `<nav class="pager">
-        ${prev ? `<a class="prev" href="${href(pid, "d", prev.path)}"><small>← 上一篇</small>${esc(prev.title)}</a>` : ""}
-        ${next ? `<a class="next" href="${href(pid, "d", next.path)}"><small>下一篇 →</small>${esc(next.title)}</a>` : ""}</nav>` : ""}`;
+        ${prev ? `<a class="prev" href="${href(pid, "d", prev.path)}"><small>${t("prev")}</small>${esc(prev.title)}</a>` : ""}
+        ${next ? `<a class="next" href="${href(pid, "d", next.path)}"><small>${t("next")}</small>${esc(next.title)}</a>` : ""}</nav>` : ""}`;
 
     return {
       html,
       toc: true,
       after: (main) => {
         const article = $("#article", main);
+        if (!article.getAttribute("lang")) article.removeAttribute("lang");
         enhanceArticle(article, doc);
         enhanceCode(article);
         buildToc(article);
@@ -378,16 +519,16 @@
     });
     $$(".anchor", article).forEach((a) => a.addEventListener("click", () => a.parentElement.scrollIntoView({ behavior: "smooth" })));
 
-    $$("table", article).forEach((t) => {
+    $$("table", article).forEach((tbl) => {
       const w = document.createElement("div");
       w.className = "table-wrap";
-      t.replaceWith(w);
-      w.appendChild(t);
+      tbl.replaceWith(w);
+      w.appendChild(tbl);
     });
 
     $$("img[src]", article).forEach((img) => {
       const src = img.getAttribute("src");
-      if (!/^(https?:|data:|\/)/.test(src)) img.src = `content/${enc(resolvePath(doc.path, src))}`;
+      if (!/^(https?:|data:|\/)/.test(src)) img.src = `content/${enc(resolvePath(doc.file, src))}`;
       img.loading = "lazy";
     });
 
@@ -401,10 +542,11 @@
         return;
       }
       const [p] = raw.split("#");
-      let target = resolvePath(doc.path, decodeURIComponent(p));
+      const file = resolvePath(doc.file, decodeURIComponent(p));
+      let target = file.replace(/\.en\.md$/i, ".md"); // links to "x.en.md" open doc "x.md" in the current language
       if (!/\.md$/i.test(target) && docByPath(`${target}/README.md`)) target += "/README.md";
       if (docByPath(target)) a.href = href(pid, "d", target);
-      else { a.href = `${repoUrl()}/blob/${S.cfg.branch}/${enc(target)}`; a.target = "_blank"; a.rel = "noopener"; }
+      else { a.href = `${repoUrl()}/blob/${S.cfg.branch}/${enc(file)}`; a.target = "_blank"; a.rel = "noopener"; }
     });
   }
 
@@ -413,7 +555,7 @@
       if ($(".copy-btn", pre)) return;
       const b = document.createElement("button");
       b.className = "copy-btn";
-      b.textContent = "复制";
+      b.textContent = t("copy");
       b.addEventListener("click", async () => {
         const text = $("code", pre)?.innerText ?? pre.innerText;
         try { await navigator.clipboard.writeText(text); }
@@ -421,8 +563,8 @@
           const ta = Object.assign(document.createElement("textarea"), { value: text });
           document.body.appendChild(ta); ta.select(); document.execCommand("copy"); ta.remove();
         }
-        b.textContent = "已复制 ✓"; b.classList.add("done");
-        setTimeout(() => { b.textContent = "复制"; b.classList.remove("done"); }, 1500);
+        b.textContent = t("copied"); b.classList.add("done");
+        setTimeout(() => { b.textContent = t("copy"); b.classList.remove("done"); }, 1500);
       });
       pre.appendChild(b);
     });
@@ -434,7 +576,7 @@
     const heads = $$("h2, h3", article);
     tocObserver?.disconnect();
     if (heads.length < 2) { toc.innerHTML = ""; return; }
-    toc.innerHTML = `<div class="toc-title">本页目录</div>` + heads.map((h) =>
+    toc.innerHTML = `<div class="toc-title">${t("toc")}</div>` + heads.map((h) =>
       `<a href="javascript:void 0" class="${h.tagName === "H3" ? "l3" : ""}" data-id="${esc(h.id)}">${esc(h.textContent.replace(/^#/, ""))}</a>`).join("");
     $$("a", toc).forEach((a) => a.addEventListener("click", () => document.getElementById(a.dataset.id)?.scrollIntoView({ behavior: "smooth" })));
     tocObserver = new IntersectionObserver((entries) => {
@@ -453,7 +595,7 @@
     });
     const nodes = [];
     while (walker.nextNode()) nodes.push(walker.currentNode);
-    const re = new RegExp(ts.map((t) => t.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")).join("|"), "gi");
+    const re = new RegExp(ts.map((x) => x.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")).join("|"), "gi");
     nodes.forEach((node) => {
       const text = node.nodeValue;
       if (!re.test(text)) return;
@@ -486,12 +628,12 @@
     const docs = all ? S.docs : docsFor(pid);
     for (const d of docs) {
       const m = moduleById(d.module);
-      const plat = d.platform ? platformById(d.platform)?.name : "通用";
+      const plat = d.platform ? platformById(d.platform)?.name : t("shared");
       recs.push({
-        kind: d.module === "about" ? "关于" : m.title,
+        kind: d.module === "about" ? t("navAbout") : L(m.title),
         title: d.title,
         heads: d.headings.join(" "),
-        text: index[d.path] || "",
+        text: index[d.file] || "",
         crumb: `${plat} · ${d.path}`,
         href: (q) => href(d.platform || pid, "d", d.path, { q }),
         stub: d.stub,
@@ -501,10 +643,15 @@
     if (data) {
       const sec = (id) => () => href(pid, "s", id);
       const pname = platformById(pid).name;
-      (data.generations?.rows || []).forEach((row) => recs.push({ kind: "规格", title: `${row[0]} · ${row[2]}`, heads: row.join(" "), text: data.generations.columns.map((c, i) => `${c}: ${row[i]}`).join("；"), crumb: `${pname} · 平台矩阵`, href: sec("specs") }));
-      (data.stack?.layers || []).forEach((l) => l.items.forEach((it) => recs.push({ kind: "软件栈", title: it.label, heads: l.name, text: it.detail, crumb: `${pname} · 软件栈`, href: sec("stack") })));
-      (data.quickstart || []).forEach((s) => recs.push({ kind: "上手", title: s.title, heads: "", text: s.cmd, crumb: `${pname} · 快速上手`, href: sec("quickstart") }));
-      (data.resources || []).forEach((r) => recs.push({ kind: "资源", title: r.label, heads: r.group, text: r.url, crumb: r.url, href: () => r.url, external: true }));
+      const g = data.generations;
+      (g?.rows || []).forEach((row) => {
+        const cells = row.map((c) => L(c));
+        recs.push({ kind: t("kindSpec"), title: `${cells[0]} · ${cells[2]}`, heads: cells.join(" "),
+          text: g.columns.map((c, i) => `${L(c)}: ${cells[i]}`).join("; "), crumb: `${pname} · ${t("specs")}`, href: sec("specs") });
+      });
+      (data.stack?.layers || []).forEach((l) => l.items.forEach((it) => recs.push({ kind: t("kindStack"), title: L(it.label), heads: L(l.name), text: L(it.detail), crumb: `${pname} · ${t("stack")}`, href: sec("stack") })));
+      (data.quickstart || []).forEach((s) => recs.push({ kind: t("kindQuick"), title: L(s.title), heads: "", text: L(s.cmd), crumb: `${pname} · ${t("quick")}`, href: sec("quickstart") }));
+      (data.resources || []).forEach((r) => recs.push({ kind: t("kindResource"), title: L(r.label), heads: L(r.group), text: r.url, crumb: r.url, href: () => r.url, external: true }));
     }
     return recs;
   }
@@ -517,11 +664,11 @@
     for (const r of recs) {
       const title = r.title.toLowerCase(), heads = r.heads.toLowerCase(), text = r.text.toLowerCase();
       let score = 0, ok = true;
-      for (const t of ts) {
+      for (const x of ts) {
         let s = 0;
-        if (title.includes(t)) s += title.startsWith(t) ? 14 : 10;
-        if (heads.includes(t)) s += 5;
-        if (text.includes(t)) s += 1 + Math.min(3, text.split(t).length - 2);
+        if (title.includes(x)) s += title.startsWith(x) ? 14 : 10;
+        if (heads.includes(x)) s += 5;
+        if (text.includes(x)) s += 1 + Math.min(3, text.split(x).length - 2);
         if (!s) { ok = false; break; }
         score += s;
       }
@@ -535,26 +682,26 @@
   function snippet(text, ts) {
     const lower = text.toLowerCase();
     let pos = -1;
-    for (const t of ts) { pos = lower.indexOf(t); if (pos >= 0) break; }
+    for (const x of ts) { pos = lower.indexOf(x); if (pos >= 0) break; }
     const start = Math.max(0, pos - 40);
     const piece = (start > 0 ? "…" : "") + text.slice(start, start + 160) + (text.length > start + 160 ? "…" : "");
     return markTerms(piece, ts);
   }
 
   function markTerms(text, ts) {
-    let html = esc(text);
+    const html = esc(text);
     if (!ts.length) return html;
-    const re = new RegExp(`(${ts.map((t) => esc(t).replace(/[.*+?^${}()|[\]\\]/g, "\\$&")).join("|")})`, "gi");
+    const re = new RegExp(`(${ts.map((x) => esc(x).replace(/[.*+?^${}()|[\]\\]/g, "\\$&")).join("|")})`, "gi");
     return html.replace(re, "<mark>$1</mark>");
   }
 
   const resultHtml = (r, q, ts, active) =>
     `<a class="sr-item ${active ? "active" : ""}" href="${esc(r.href(q))}" ${r.external ? `target="_blank" rel="noopener"` : ""}>
       <div class="sr-head"><span class="badge">${esc(r.kind)}</span><span class="sr-title">${markTerms(r.title, ts)}</span>
-        ${r.stub ? `<span class="badge wip">建设中</span>` : ""}<span class="sr-crumb">${esc(r.crumb)}</span></div>
+        ${r.stub ? `<span class="badge wip">${t("wip")}</span>` : ""}<span class="sr-crumb">${esc(r.crumb)}</span></div>
       ${r.snippet ? `<div class="sr-snippet">${r.snippet}</div>` : ""}</a>`;
 
-  let searchSeq = 0, activeIdx = 0, lastResults = [];
+  let searchSeq = 0, activeIdx = 0;
   async function updateSearchPanel() {
     const q = $("#searchInput").value.trim();
     const panel = $("#searchPanel");
@@ -562,16 +709,15 @@
     const seq = ++searchSeq;
     const results = await runSearch(q, S.searchAll);
     if (seq !== searchSeq) return;
-    lastResults = results;
     activeIdx = 0;
     const ts = terms(q);
     const p = platformById(S.platform);
     panel.innerHTML = `
-      <div class="sr-scope">范围：<button class="chip ${S.searchAll ? "" : "on"}" data-scope="cur">${esc(p.name)} + 通用</button>
-        <button class="chip ${S.searchAll ? "on" : ""}" data-scope="all">全部平台</button></div>
+      <div class="sr-scope">${t("scope")}<button class="chip ${S.searchAll ? "" : "on"}" data-scope="cur">${esc(t("scopeCur", { name: p.name }))}</button>
+        <button class="chip ${S.searchAll ? "on" : ""}" data-scope="all">${t("scopeAll")}</button></div>
       ${results.length ? results.slice(0, 8).map((r, i) => resultHtml(r, q, ts, i === 0)).join("")
-        : `<div class="sr-empty">没有找到与「${esc(q)}」相关的内容</div>`}
-      <div class="sr-foot"><span>↑↓ 选择 · ↵ 打开 · Esc 关闭</span>${results.length > 8 ? `<a href="${href(S.platform, "search", "", { q, ...(S.searchAll ? { all: 1 } : {}) })}">查看全部 ${results.length} 条 →</a>` : `<span>${results.length} 条结果</span>`}</div>`;
+        : `<div class="sr-empty">${esc(t("noResults", { q }))}</div>`}
+      <div class="sr-foot"><span>${t("searchHint")}</span>${results.length > 8 ? `<a href="${href(S.platform, "search", "", { q, ...(S.searchAll ? { all: 1 } : {}) })}">${t("viewAll", { n: results.length })}</a>` : `<span>${t("nResults", { n: results.length })}</span>`}</div>`;
     panel.hidden = false;
   }
 
@@ -595,11 +741,11 @@
     const pid = S.platform;
     return {
       html: `
-        <div class="section-head"><h2 style="font-size:24px">搜索「${esc(q)}」</h2><span class="sub">${results.length} 条结果</span></div>
-        <div class="sr-scope" style="border:0;padding-left:0">范围：
-          <a class="chip ${all ? "" : "on"}" href="${href(pid, "search", "", { q })}">${esc(platformById(pid).name)} + 通用</a>
-          <a class="chip ${all ? "on" : ""}" href="${href(pid, "search", "", { q, all: 1 })}">全部平台</a></div>
-        <div class="doc-list" style="gap:2px">${results.map((x) => resultHtml(x, q, ts, false)).join("") || emptyState("🔍", "没有结果", "试试更短的关键词，或切换到「全部平台」")}</div>`,
+        <div class="section-head"><h2 style="font-size:24px">${esc(t("searchTitle", { q }))}</h2><span class="sub">${t("nResults", { n: results.length })}</span></div>
+        <div class="sr-scope" style="border:0;padding-left:0">${t("scope")}
+          <a class="chip ${all ? "" : "on"}" href="${href(pid, "search", "", { q })}">${esc(t("scopeCur", { name: platformById(pid).name }))}</a>
+          <a class="chip ${all ? "on" : ""}" href="${href(pid, "search", "", { q, all: 1 })}">${t("scopeAll")}</a></div>
+        <div class="doc-list" style="gap:2px">${results.map((x) => resultHtml(x, q, ts, false)).join("") || emptyState("🔍", t("noResultsTitle"), esc(t("noResultsBody")))}</div>`,
       toc: false,
     };
   }
@@ -611,13 +757,13 @@
   }
 
   function footer() {
-    const disclaimer = S.docs.find((d) => d.path === "docs/disclaimer.md");
-    const built = S.generated ? new Date(S.generated).toLocaleString("zh-CN", { hour12: false }) : "";
+    const disclaimer = docByPath("docs/disclaimer.md");
+    const built = S.generated ? dateFmt(new Date(S.generated)) : "";
     return `<footer class="footer">
-      <span>© NPU 1Stop Station · 内容均来自公开资料</span>
-      ${disclaimer ? `<a href="${href(S.platform, "d", disclaimer.path)}">合规声明</a>` : ""}
-      <a href="${repoUrl()}/issues" target="_blank" rel="noopener">反馈 / 贡献</a>
-      ${built ? `<span style="margin-left:auto">构建于 ${esc(built)}</span>` : ""}
+      <span>© NPU 1Stop Station · ${t("footerTag")}</span>
+      ${disclaimer ? `<a href="${href(S.platform, "d", disclaimer.path)}">${t("disclaimer")}</a>` : ""}
+      <a href="${repoUrl()}/issues" target="_blank" rel="noopener">${t("feedback")}</a>
+      ${built ? `<span style="margin-left:auto">${t("built", { t: esc(built) })}</span>` : ""}
     </footer>`;
   }
 
@@ -628,6 +774,11 @@
 
   function bindUI() {
     $("#repoLink").href = repoUrl();
+
+    $("#langSwitch").addEventListener("click", (e) => {
+      const b = e.target.closest("button[data-lang]");
+      if (b) setLang(b.dataset.lang);
+    });
 
     $("#platformBtn").addEventListener("click", (e) => { e.stopPropagation(); togglePlatformMenu(); });
     $("#platformMenu").addEventListener("click", (e) => {
@@ -643,8 +794,8 @@
     });
 
     const input = $("#searchInput");
-    let t;
-    input.addEventListener("input", () => { clearTimeout(t); t = setTimeout(updateSearchPanel, 80); });
+    let timer;
+    input.addEventListener("input", () => { clearTimeout(timer); timer = setTimeout(updateSearchPanel, 80); });
     input.addEventListener("focus", () => { loadIndex(); if (input.value.trim()) updateSearchPanel(); });
     input.addEventListener("keydown", (e) => {
       if (e.key === "ArrowDown") { e.preventDefault(); moveActive(1); }
@@ -692,7 +843,7 @@
     const setCollapsed = (c) => {
       $(".layout").classList.toggle("nav-collapsed", c);
       const btn = $("#navToggle");
-      btn.title = c ? "展开侧栏" : "收起侧栏";
+      btn.title = t(c ? "navExpand" : "navCollapse");
       btn.setAttribute("aria-expanded", String(!c));
     };
     const toggleCollapsed = () => {
@@ -709,21 +860,22 @@
     $("#navToggle").addEventListener("click", toggleCollapsed);
     $("#scrim").addEventListener("click", closeSidebar);
 
-    window.addEventListener("hashchange", onRoute);
+    window.addEventListener("hashchange", () => onRoute());
   }
 
   async function boot() {
     try {
       const [cfg, manifest] = await Promise.all([getJSON("data/site.json"), getJSON("data/manifest.json")]);
       S.cfg = cfg;
-      S.docs = manifest.docs || [];
+      S.rawDocs = manifest.docs || [];
       S.generated = manifest.generated || "";
     } catch (e) {
-      $("#main").innerHTML = `<div class="page">${emptyState("⚠️", "站点数据加载失败",
-        `请在仓库 Actions 页面确认 “Deploy GitHub Pages” 构建是否成功。<br><small>${esc(e.message)}</small>`)}</div>`;
+      $("#main").innerHTML = `<div class="page">${emptyState("⚠️", t("dataError"), `${t("dataErrorBody")}<br><small>${esc(e.message)}</small>`)}</div>`;
       return;
     }
+    localizeDocs();
     bindUI();
+    applyStaticI18n();
     onRoute();
   }
 

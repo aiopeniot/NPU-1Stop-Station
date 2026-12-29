@@ -1,5 +1,7 @@
 # 🚀 Open NPU Hub
 
+中文 | [English](README.en.md)
+
 一站式 NPU 知识与工程实践库：硬件规格、软件栈、部署、模型使能与性能调优。首发 Intel NPU，其他平台陆续扩展。
 
 🌐 **在线站点**：<https://aiopeniot.github.io/NPU-1Stop-Station/>

@@ -1,9 +1,13 @@
 {
   "title": "NPU 1Stop Station",
-  "subtitle": "一站式 NPU 知识与实践库",
+  "subtitle": { "zh": "一站式 NPU 知识与实践库", "en": "One-stop NPU knowledge and practice hub" },
   "repo": "aiopeniot/NPU-1Stop-Station",
   "branch": "master",
   "defaultPlatform": "intel",
+  "languages": [
+    { "id": "zh", "label": "中", "name": "中文" },
+    { "id": "en", "label": "EN", "name": "English" }
+  ],
 
   "platforms": [
     { "id": "intel",    "name": "Intel",    "product": "Core Ultra NPU",        "color": "#0071c5", "status": "active"  },
@@ -14,16 +18,27 @@
   ],
 
   "modules": [
-    { "id": "concepts",         "title": "基础概念",   "en": "Concepts",         "icon": "📘", "desc": "术语表、执行模型与软件栈分层" },
-    { "id": "specifications",   "title": "硬件规格",   "en": "Specifications",   "icon": "📊", "desc": "各代 NPU 算力、带宽、PCI ID 等公开参数" },
-    { "id": "architectures",    "title": "微架构",     "en": "Architectures",    "icon": "🧬", "desc": "NCE / DMA / SRAM 等微架构演进解析" },
-    { "id": "deployment",       "title": "部署落地",   "en": "Deployment",       "icon": "🚀", "desc": "驱动安装、BKC 版本矩阵与故障排查" },
-    { "id": "model-enablement", "title": "模型使能",   "en": "Model Enablement", "icon": "🧩", "desc": "模型支持清单与新模型上 NPU 的方法" },
-    { "id": "optimization",     "title": "性能优化",   "en": "Optimization",     "icon": "⚡", "desc": "性能分析（Profiling 工具与方法）与调优：量化、编译选项、缓存" },
-    { "id": "scenarios",        "title": "应用场景",   "en": "Scenarios",        "icon": "🎯", "desc": "LLM / CV / 语音等典型端侧场景" },
-    { "id": "case-studies",     "title": "实战案例",   "en": "Case Studies",     "icon": "📝", "desc": "端侧 AI 参考项目、实测案例与踩坑记录" },
-    { "id": "skills",           "title": "AI Skills",  "en": "Skills",           "icon": "🤖", "desc": "可复用的 Agent Skill：环境检查、模型使能、性能分析" },
-    { "id": "faq",              "title": "常见问题",   "en": "FAQ",              "icon": "❓", "desc": "安装、驱动、模型运行中的常见问题与解答" },
-    { "id": "reference",        "title": "参考资料",   "en": "Reference",        "icon": "📚", "desc": "白皮书、论文、官方文档与外部资料索引" }
+    { "id": "concepts",         "icon": "📘", "title": { "zh": "基础概念", "en": "Concepts" },
+      "desc": { "zh": "术语表、执行模型与软件栈分层", "en": "Glossary, execution model and software stack layers" } },
+    { "id": "specifications",   "icon": "📊", "title": { "zh": "硬件规格", "en": "Specifications" },
+      "desc": { "zh": "各代 NPU 算力、带宽、PCI ID 等公开参数", "en": "Public specs per NPU generation: TOPS, bandwidth, PCI IDs" } },
+    { "id": "architectures",    "icon": "🧬", "title": { "zh": "微架构", "en": "Architectures" },
+      "desc": { "zh": "NCE / DMA / SRAM 等微架构演进解析", "en": "Microarchitecture evolution: NCE, DMA, SRAM" } },
+    { "id": "deployment",       "icon": "🚀", "title": { "zh": "部署落地", "en": "Deployment" },
+      "desc": { "zh": "驱动安装、BKC 版本矩阵与故障排查", "en": "Driver installation, BKC version matrix and troubleshooting" } },
+    { "id": "model-enablement", "icon": "🧩", "title": { "zh": "模型使能", "en": "Model Enablement" },
+      "desc": { "zh": "模型支持清单与新模型上 NPU 的方法", "en": "Supported models and how to bring a new model to the NPU" } },
+    { "id": "optimization",     "icon": "⚡", "title": { "zh": "性能优化", "en": "Optimization" },
+      "desc": { "zh": "性能分析（Profiling 工具与方法）与调优：量化、编译选项、缓存", "en": "Profiling tools and methods, plus tuning: quantization, compiler options, caching" } },
+    { "id": "scenarios",        "icon": "🎯", "title": { "zh": "应用场景", "en": "Scenarios" },
+      "desc": { "zh": "LLM / CV / 语音等典型端侧场景", "en": "Typical on-device scenarios: LLM, vision, speech" } },
+    { "id": "case-studies",     "icon": "📝", "title": { "zh": "实战案例", "en": "Case Studies" },
+      "desc": { "zh": "端侧 AI 参考项目、实测案例与踩坑记录", "en": "On-device AI reference projects, measured results and lessons learned" } },
+    { "id": "skills",           "icon": "🤖", "title": { "zh": "AI Skills", "en": "AI Skills" },
+      "desc": { "zh": "可复用的 Agent Skill：环境检查、模型使能、性能分析", "en": "Reusable agent skills: environment checks, model enablement, profiling" } },
+    { "id": "faq",              "icon": "❓", "title": { "zh": "常见问题", "en": "FAQ" },
+      "desc": { "zh": "安装、驱动、模型运行中的常见问题与解答", "en": "Common questions about installation, drivers and running models" } },
+    { "id": "reference",        "icon": "📚", "title": { "zh": "参考资料", "en": "Reference" },
+      "desc": { "zh": "白皮书、论文、官方文档与外部资料索引", "en": "Index of white papers, papers, official docs and external material" } }
   ]
 }
