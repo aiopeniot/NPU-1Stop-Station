@@ -130,8 +130,12 @@
   function localizeDocs() {
     const other = S.lang === "zh" ? "en" : "zh";
     S.docs = S.rawDocs.map((d) => {
-      const want = d.variants[S.lang];
-      const v = want || d.variants[other];
+      let want = d.variants[S.lang];
+      const alt = d.variants[other];
+      // A placeholder translation must not hide a finished original: show the original instead.
+      const placeholder = want && want.stub && alt && !alt.stub ? want : null;
+      if (placeholder) want = null;
+      const v = want || alt;
       return {
         path: d.id,                 // stable id used in URLs
         file: v.file,               // the markdown file actually shown
@@ -143,6 +147,7 @@
         updated: v.updated,
         // Only flag missing translations English readers can't read (Chinese text).
         fallback: !want && S.lang === "en" && v.cjk,
+        transFile: placeholder ? placeholder.file : null,  // existing placeholder translation to edit
       };
     });
   }
@@ -471,7 +476,7 @@
       ${doc.stub ? `<div class="wip-banner"><span style="font-size:24px">🚧</span><div class="wb-text"><b>${t("wipTitle")}</b><span>${t("wipBody")}</span></div>
         <a class="btn primary" href="${editUrl(doc.file)}" target="_blank" rel="noopener">${t("contribute")}</a></div>` : ""}
       ${doc.fallback ? `<div class="wip-banner lang-banner"><span style="font-size:22px">🌐</span><div class="wb-text"><b>${t("fallbackTitle")}</b><span>${t("fallbackBody")}</span></div>
-        <a class="btn" href="${newFileUrl(enDir, enName.split("/").pop())}" target="_blank" rel="noopener">${t("translate")}</a></div>` : ""}
+        <a class="btn" href="${doc.transFile ? editUrl(doc.transFile) : newFileUrl(enDir, enName.split("/").pop())}" target="_blank" rel="noopener">${t("translate")}</a></div>` : ""}
       ${/^\s*#\s/.test(md) ? "" : `<h1 class="doc-title" style="font-size:28px;margin:0 0 16px">${esc(doc.title)}</h1>`}
       <article class="md" id="article" lang="${doc.fallback ? "zh-CN" : ""}">${body}</article>
       ${prev || next ? `<nav class="pager">

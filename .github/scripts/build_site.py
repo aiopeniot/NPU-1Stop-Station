@@ -26,6 +26,7 @@ from __future__ import annotations
 
 import datetime as dt
 import json
+import os
 import re
 import shutil
 import subprocess
@@ -204,6 +205,26 @@ def build() -> None:
     translated = sum("en" in d["variants"] for d in doc_list)
     stubs = sum(all(v["stub"] for v in d["variants"].values()) for d in doc_list)
     print(f"Built {OUT.relative_to(ROOT)}/ : {len(doc_list)} docs ({len(doc_list) - stubs} written, {stubs} stubs, {translated} with English version)")
+    report_translation_gaps(doc_list)
+
+
+def report_translation_gaps(doc_list: list[dict]) -> None:
+    """Flag pages whose two language versions are out of step (one written, the other missing or a placeholder).
+
+    In GitHub Actions the lines become ::warning:: annotations on the run summary.
+    """
+    gaps = []
+    for d in doc_list:
+        zh, en = d["variants"].get("zh"), d["variants"].get("en")
+        if zh and not zh["stub"] and zh["cjk"] and (not en or en["stub"]):
+            gaps.append((zh["file"], f"English version missing or unfinished: add/complete {d['id'][:-3]}.en.md"))
+        elif en and not en["stub"] and zh and zh["stub"]:
+            gaps.append((en["file"], f"Chinese version unfinished: complete {d['id']}"))
+    gh = os.environ.get("GITHUB_ACTIONS") == "true"
+    for file, msg in gaps:
+        print(f"::warning file={file}::{msg}" if gh else f"  translation: {file}: {msg}")
+    if gaps:
+        print(f"{len(gaps)} page(s) need translation work")
 
 
 def main() -> int:

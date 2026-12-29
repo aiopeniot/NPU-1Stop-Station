@@ -29,6 +29,8 @@ The site is available in Chinese and English. Switch with "中 | EN" in the top-
 
 - Put the English version of a doc next to the original as `<name>.en.md`, e.g. `docs/faq/intel/README.en.md`. Both files share the same page URL.
 - Pages without an English version show the Chinese original in English mode, with a "Translate on GitHub" prompt. Docs that are already written in English don't show the prompt.
+- When you add a page, create its `.en.md` at the same time (a `TODO...` placeholder is fine) so it isn't forgotten later. While the English file is still a placeholder, English mode shows the finished Chinese original.
+- Every build checks translation progress. Pages written in one language but missing or still a placeholder in the other show up as warnings on the Actions run.
 - Link between docs using the Chinese file name (e.g. `disclaimer.md`). The site opens the version in the reader's language.
 - Text in the JSON files under `site/data/` can be written as `{"zh": "...", "en": "..."}`. A plain string means both languages are the same.
 
