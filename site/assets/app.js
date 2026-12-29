@@ -2,7 +2,7 @@
  *
  * Routes (hash based, works on GitHub Pages without server config):
  *   #/<platform>                       platform dashboard
- *   #/<platform>/s/<section>           dashboard, scrolled to a section (specs, stack, quickstart, envvars, resources)
+ *   #/<platform>/s/<section>           dashboard, scrolled to a section (specs, stack, quickstart, resources)
  *   #/<platform>/m/<module>            module: list of docs
  *   #/<platform>/d/<repo path>.md?q=   doc reader (q = terms to highlight)
  *   #/<platform>/search?q=&all=1       full search results
@@ -247,8 +247,6 @@
     const quick = data.quickstart ? `<pre class="quickstart"><code>${data.quickstart.map((s) =>
       `<b class="qs-title"># ${esc(s.title)}</b>\n${esc(s.cmd)}`).join("\n\n")}</code></pre>` : "";
 
-    const envs = data.envvars ? `<div class="table-wrap"><table><thead><tr><th>变量</th><th>取值</th><th>说明</th></tr></thead><tbody>
-      ${data.envvars.map((e) => `<tr><td><code>${esc(e.name)}</code></td><td>${esc(e.value)}</td><td>${esc(e.desc)}</td></tr>`).join("")}</tbody></table></div>` : "";
 
 
     const groups = {};
@@ -256,8 +254,8 @@
     const res = `<div class="res-groups">${Object.entries(groups).map(([gname, items]) =>
       `<div class="res-group"><h3>${esc(gname)}</h3>${items.map((r) => `<a href="${esc(r.url)}" target="_blank" rel="noopener">${esc(r.label)}</a>`).join("")}</div>`).join("")}</div>`;
 
-    const jumps = [["specs", "📊 平台矩阵"], ["stack", "🧱 软件栈"], ["quickstart", "⚡ 快速上手"], ["envvars", "🔧 环境变量"], ["resources", "🔗 官方资源"]]
-      .filter(([id]) => ({ specs: g, stack: data.stack, quickstart: data.quickstart, envvars: data.envvars, resources: data.resources })[id])
+    const jumps = [["specs", "📊 平台矩阵"], ["stack", "🧱 软件栈"], ["quickstart", "⚡ 快速上手"], ["resources", "🔗 官方资源"]]
+      .filter(([id]) => ({ specs: g, stack: data.stack, quickstart: data.quickstart, resources: data.resources })[id])
       .map(([id, label]) => `<a class="btn" href="${href(pid, "s", id)}">${label}</a>`).join("");
 
     return {
@@ -271,7 +269,6 @@
       ${specs ? sec("specs", "平台矩阵", "各代 NPU 公开参数", specs) : ""}
       ${stack ? sec("stack", "软件栈", "自上而下", stack) : ""}
       ${quick ? sec("quickstart", "快速上手", "Linux 环境自检", quick) : ""}
-      ${envs ? sec("envvars", "环境变量速查", "", envs) : ""}
       ${data.resources ? sec("resources", "官方资源", "", res) : ""}`,
       toc: false,
       after: enhanceCode,
@@ -504,7 +501,6 @@
     if (data) {
       const sec = (id) => () => href(pid, "s", id);
       const pname = platformById(pid).name;
-      (data.envvars || []).forEach((e) => recs.push({ kind: "环境变量", title: e.name, heads: "", text: `${e.value} ${e.desc}`, crumb: `${pname} · 环境变量`, href: sec("envvars") }));
       (data.generations?.rows || []).forEach((row) => recs.push({ kind: "规格", title: `${row[0]} · ${row[2]}`, heads: row.join(" "), text: data.generations.columns.map((c, i) => `${c}: ${row[i]}`).join("；"), crumb: `${pname} · 平台矩阵`, href: sec("specs") }));
       (data.stack?.layers || []).forEach((l) => l.items.forEach((it) => recs.push({ kind: "软件栈", title: it.label, heads: l.name, text: it.detail, crumb: `${pname} · 软件栈`, href: sec("stack") })));
       (data.quickstart || []).forEach((s) => recs.push({ kind: "上手", title: s.title, heads: "", text: s.cmd, crumb: `${pname} · 快速上手`, href: sec("quickstart") }));

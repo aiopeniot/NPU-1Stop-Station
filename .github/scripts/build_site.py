@@ -52,7 +52,7 @@ def strip_markdown(md: str) -> str:
     text = re.sub(r"\[([^\]]*)\]\([^)]*\)", r"\1", text)
     text = re.sub(r"<[^>]+>", " ", text)
     text = re.sub(r"^\s{0,3}(#{1,6}|>|[-*+]|\d+\.)\s+", "", text, flags=re.M)
-    text = re.sub(r"[`*_|]+", " ", text)
+    text = re.sub(r"[`*|]+", " ", text)  # keep "_" so identifiers like OV_NPU_LOG_LEVEL stay searchable
     text = re.sub(r"^\s*:?-{3,}:?\s*$", " ", text, flags=re.M)
     return re.sub(r"\s+", " ", text).strip()
 

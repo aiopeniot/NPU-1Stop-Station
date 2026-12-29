@@ -51,13 +51,6 @@
     { "title": "5. OpenVINO 识别 NPU", "cmd": "pip install openvino\npython3 -c \"import openvino as ov; c=ov.Core(); print(c.available_devices); print(c.get_property('NPU','FULL_DEVICE_NAME'))\"" }
   ],
 
-  "envvars": [
-    { "name": "ZE_INTEL_NPU_LOGLEVEL", "value": "ERROR | WARNING | INFO", "desc": "开启 UMD 日志" },
-    { "name": "ZE_INTEL_NPU_LOGMASK",  "value": "位掩码",                 "desc": "LOGLEVEL=INFO 时按日志组过滤，组定义见 umd/vpu_driver/source/utilities/log.hpp" },
-    { "name": "ZE_INTEL_NPU_CACHE_DIR",  "value": "<path> 或 \"\"",         "desc": "驱动编译缓存目录，默认 ~/.cache/ze_intel_npu_cache/；设为空字符串禁用缓存" },
-    { "name": "ZE_INTEL_NPU_CACHE_SIZE", "value": "<unsigned>",            "desc": "缓存目录容量上限，超出按 LRU 清理（默认约 1GB）" }
-  ],
-
   "resources": [
     { "group": "驱动",     "label": "linux-npu-driver（源码 & Release）", "url": "https://github.com/intel/linux-npu-driver" },
     { "group": "驱动",     "label": "Windows NPU 驱动下载",               "url": "https://www.intel.com/content/www/us/en/download/794734/intel-npu-driver-windows.html" },
