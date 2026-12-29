@@ -19,7 +19,7 @@
 
   "modules": [
     { "id": "concepts",         "icon": "📘", "title": { "zh": "基础概念", "en": "Concepts" },
-      "desc": { "zh": "术语表、执行模型与软件栈分层", "en": "Glossary, execution model and software stack layers" } },
+      "desc": { "zh": "NPU 内部组件与全站术语表", "en": "NPU internal components and site-wide glossary" } },
     { "id": "specifications",   "icon": "📊", "title": { "zh": "硬件规格", "en": "Specifications" },
       "desc": { "zh": "各代 NPU 算力、带宽、PCI ID 等公开参数", "en": "Public specs per NPU generation: TOPS, bandwidth, PCI IDs" } },
     { "id": "architectures",    "icon": "🧬", "title": { "zh": "微架构", "en": "Architectures" },
